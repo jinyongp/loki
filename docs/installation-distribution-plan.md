@@ -295,13 +295,11 @@ All Loki capabilities, including installation and lifecycle work, must preserve 
 - The install path does not configure or assume a particular MCP client.
 - Ordinary installation does not require the Loki source repository or a local Go, Node, or Python toolchain.
 
-## Retained Python deployment
+## Retired Python deployment
 
-The previous Python server and all Python-deployment-only source, package metadata, browser sidecar, tests, installers, host launchers, systemd units, configuration, and live verification assets are isolated in `legacy/python/`. Its [maintenance and removal guide](../legacy/python/README.md) defines the retirement unit. There are no old-path forwarding wrappers at the repository root.
+The previous Python server and all Python-deployment-only source, package metadata, browser sidecar, tests, installers, host launchers, systemd units, configuration, and live verification assets were isolated in `legacy/python/` and have been removed from the working tree. The complete archive remains available in Git history: the `python-preserved-2026-09-16` tag holds the original layout, and commit `a9325a9` is the last revision containing `legacy/python/`. No Python deployment remains in service.
 
-Keep the archive until the Go replacement has actually been deployed, required MCP workflows and enabled integrations pass, restart and protected-state recovery have been verified, and the operator has retired the Python rollback path. This repository reorganization is not a deployment or a removal of installed Python services.
-
-After that gate, delete `legacy/python/` and remove its navigation references from this plan and the root README. Shared `bundled_skills/`, `config/gitconfig`, current Go packaging, and Go migration/compatibility fixtures remain outside the retirement unit. Go build and release tests must not depend on the Python archive being present.
+Shared `bundled_skills/`, `config/gitconfig`, current Go packaging, and Go migration/compatibility fixtures were outside the retirement unit and remain. Go build and release tests must not depend on the Python archive being present.
 
 ## Implementation sequence
 
@@ -315,7 +313,7 @@ Implementation proceeds through enforcement and usefulness before installation p
 4. Complete remaining providers, resource/retention budgets, diagnostics and package cleanup (A12), including each finished optional integration's lifecycle hooks and acceptance.
 5. Dispatch the automated release workflow to prepare immutable release artifacts and the release-bound thin bootstrap, run source-checkout-free Ubuntu/WSL acceptance against the actual release images, create the immutable GitHub Release, deploy Pages, and verify the canonical public one-line installation.
 
-The host CLI still owns workspace selection, explicit prerequisite approval, embedded/versioned Compose assets, optional-component management, and generic connection reporting. Runtime findings must not be bypassed by making the installer silently grant broader privileges. Production deployment, acceptance of cutover, and legacy retirement remain separately authorized operations; no review or implementation step implicitly restarts the existing Python service.
+The host CLI still owns workspace selection, explicit prerequisite approval, embedded/versioned Compose assets, optional-component management, and generic connection reporting. Runtime findings must not be bypassed by making the installer silently grant broader privileges. Production deployment and acceptance of cutover remain separately authorized operations.
 
 ## Deferred implementation details
 

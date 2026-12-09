@@ -120,7 +120,6 @@ tests/
 examples/
   config/                    safe operator examples, not active policy
 docs/
-legacy/python/                retained until separately approved retirement
 ```
 
 `app`, `control`, `work`, `integrations`, `host`, `transport` and `platform` are grouping directories, not umbrella packages exporting every child. They are not Go modules and not automatically separate services. Public CLI spelling need not change when service binaries are split.
@@ -261,7 +260,7 @@ Destinations describe ownership, not mechanical one-to-one moves. Private implem
 
 Keep one canonical source for each deployment asset. **A11/S06 landed the first host slice:** `internal/host/assets` owns embedded Compose/config templates consumed by the host manager, and the root `compose.yaml` plus `config/github.compose.toml` are generated developer views checked against that canonical source. `internal/host/lifecycle/compose` is the bounded Docker Compose runtime adapter used by the transactional host manager. The former `scripts/loki-compose-lifecycle.sh` transaction engine is retired; Compose smoke scripts may orchestrate disposable topology checks but must not implement backup, restore, update or rollback.
 
-`packaging/images` owns Dockerfiles and image build inputs; `packaging/native` owns the advanced systemd candidate. Safe sample configuration lives in `examples/config`. `scripts/build`, `scripts/verify` and `scripts/maintainer` contain thin orchestration, not a second implementation of policy or transactional lifecycle. Bundled Agent Skills remain one shared source while both retained Python and Go use them; do not duplicate or move them merely for visual consistency. Generated schema/provenance/notice files identify their generator and input digest. No runtime image silently includes tools, test payloads, raw keys or legacy sources.
+`packaging/images` owns Dockerfiles and image build inputs; `packaging/native` owns the advanced systemd candidate. Safe sample configuration lives in `examples/config`. `scripts/build`, `scripts/verify` and `scripts/maintainer` contain thin orchestration, not a second implementation of policy or transactional lifecycle. Bundled Agent Skills remain one shared source; do not duplicate or move them merely for visual consistency. Generated schema/provenance/notice files identify their generator and input digest. No runtime image silently includes tools, test payloads, raw keys or legacy sources.
 
 Keep unit and white-box tests adjacent to their package. Keep multi-role integration and deployment acceptance under root `tests`, with only required public test fixtures. Move shared fixture helpers only after two real test consumers need them, and never let production import them. Architecture tests distinguish test imports from production imports and do not globally exempt all `_test.go` files from ownership rules.
 
@@ -299,7 +298,7 @@ These S units refine and accompany A01-A14 rather than adding a separate competi
 | S05 | Move browser/CDP, sharing, provider, signing and toolchain internals into their owning feature subtrees | A09-A10 | Peer features cannot import hidden internals; disabled integrations are absent from construction; positive feature tests pass. |
 | S06 | Consolidate embedded assets, host lifecycle, scripts/tooling, docs and acceptance; remove migration-only import exceptions | A11-A14 | One source per asset, clean graph/role gates, source-free install and real distinct-release recovery acceptance. |
 
-When extraction must be repaired first for safety, land that fix without waiting for all S units. When splitting service would require unsafe unsandboxed generic execution, defer that wiring until A03 is ready; a mechanical package split is not sufficient acceptance. Preserve operator data and the running Python deployment throughout. No layout change authorizes deployment, restart, push, credential migration or early deletion of `legacy/python`.
+When extraction must be repaired first for safety, land that fix without waiting for all S units. When splitting service would require unsafe unsandboxed generic execution, defer that wiring until A03 is ready; a mechanical package split is not sufficient acceptance. Preserve operator data throughout. No layout change authorizes deployment, restart, push or credential migration.
 
 ## 9. Completion and review evidence
 

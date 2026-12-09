@@ -318,11 +318,11 @@ The following matrix accounts for the current checked-in Go contract, including 
 | `project_context_write` | keep/refine, implemented | The public caller supplies request ID, expected basis, expected previous checkpoint, and bounded explanatory fields only. Loki recomputes authoritative basis, requires active Run ownership, and writes through the runtime-owned journal. Keep this CAS/replay model; move to generated typed schemas with the wider contract redesign. |
 | `agent_guidance` | keep/refine, implemented | Native source/revision/completeness, target-aware Skill loading and the generated action-specific contract are implemented. Keep the capability and refine only product-driven nested/completeness semantics rather than reopening the ownership model. |
 
-## Running Python-only tool disposition
+## Retired Python-only tool disposition
 
-The currently connected Python 0.47.1 server exposes 13 additional tools that are absent from the Go 0.49 contract. Their absence is intentional only where the replacement path below lands; they should not be copied into Go merely for compatibility.
+The retired Python 0.47.1 server exposed 13 additional tools that are absent from the Go 0.49 contract. Their absence is intentional only where the replacement path below lands; they should not be copied into Go merely for compatibility.
 
-| Running Python tool | Target disposition |
+| Retired Python tool | Target disposition |
 | --- | --- |
 | `runtime_stop` | Fold ordinary process cancellation into the unified Job cancel lifecycle; do not keep a separate port/process stop dispatcher. |
 | `project` | Do not recreate the large multi-action MCP surface. Canonical project/workstream state stays behind the narrower devtools coordination integration. |

@@ -10,7 +10,7 @@ The Go port is not ready to become the canonical operational server. It contains
 
 This is a repository-wide architecture and implementation assessment, supported by full normal/race test runs, build/vet, source tracing, and isolated diagnostic probes. It is not a claim that every possible defect has been found or that a deployed sandbox has passed penetration testing. The running Python MCP service, real repositories' indexes, host deployment, and live credentials were not used as attack or test targets.
 
-Backward compatibility with the Python API, current Go API, legacy configuration, or internal layouts is not a requirement for the redesign. Python behavior and current snapshot tests are evidence, not correctness oracles. Existing workspace data, secrets, operator changes, and recovery material must nevertheless be preserved. Retain `legacy/python/` until its separate cutover/retirement conditions are satisfied.
+Backward compatibility with the Python API, current Go API, legacy configuration, or internal layouts is not a requirement for the redesign. Python behavior and current snapshot tests are evidence, not correctness oracles. Existing workspace data, secrets, operator changes, and recovery material must nevertheless be preserved. `legacy/python/` has since been removed from the working tree; its archive remains in Git history (see [installation and distribution](installation-distribution-plan.md#retired-python-deployment)).
 
 The [architecture improvement plan](architecture-improvement-plan.md) is the remediation design and implementation sequence. This review records evidence and limitations; it does not claim the proposed fixes already exist.
 
