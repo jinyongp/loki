@@ -23,7 +23,7 @@ import tempfile
 from urllib.parse import urlsplit
 import zipfile
 
-VERSIONS = {"node": "26.13.1", "chrome": "158.0.8127.36", "ffmpeg": "1013"}
+VERSIONS = {"node": "26.15.1", "chrome": "159.0.8154.112", "ffmpeg": "1013"}
 CAPABILITIES = ["unsafe-code", "vision", "pdf", "devtools", "network", "storage", "testing", "tracing", "config", "extensions", "pwa", "webmcp", "third-party", "memory"]
 
 

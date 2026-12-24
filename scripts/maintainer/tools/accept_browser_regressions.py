@@ -147,6 +147,8 @@ console.log(JSON.stringify(await page.evaluate(()=>({name:document.querySelector
             # The debugger belongs to this exact MCP context. Attach a fixture
             # client through Playwright's owned registry to create a real pause,
             # then use the public MCP resume tool to unblock its pending click.
+            # Sessions no longer register themselves, so opt in for this fixture.
+            await call('browser_run_code_unsafe', {'code': 'async page => {await page.context().browser().bind("loki-pause-fixture", {workspaceDir: ' + json.dumps(str(workspace)) + '});}'})
             listing = json.loads(text(await call('loki_browser_files', {'engine': 'browser/playwright', 'action': 'list'})))
             profile = Path(listing['directory'].replace(os.sep + 'results' + os.sep, os.sep + 'profiles' + os.sep)).resolve()
             registry = profile / 'playwright-registry'

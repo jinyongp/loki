@@ -65,12 +65,13 @@ async def optional_protocol(binary, root, workspace, invoke):
         engine = next(value for value in tools['loki_browser_files']['inputSchema']['properties']['engine']['enum'] if value.endswith('/playwright'))
         listing = await call('loki_browser_files', {'engine':engine, 'action':'list'})
         entries = json.loads(next(item['text'] for item in listing['content'] if item['type'] == 'text'))['files']
-        for extension, signature in [('.pdf', b'%PDF'), ('.webm', b'\x1aE\xdf\xa3')]:
+        # Chromium recordings default to MP4, whose brand follows a 4-byte box size.
+        for extension, offset, signature in [('.pdf', 0, b'%PDF'), ('.mp4', 4, b'ftyp')]:
             files = [entry for entry in entries if entry['name'].endswith(extension)]
             if len(files) != 1:
                 raise ValueError('Optional output missing or ambiguous: ' + extension)
             resource = result(await client.request('resources/read', {'uri':files[0]['uri']}))
-            if not base64.b64decode(resource['contents'][0]['blob']).startswith(signature):
+            if not base64.b64decode(resource['contents'][0]['blob']).startswith(signature, offset):
                 raise ValueError('Optional output has invalid bytes: ' + extension)
         traces = [entry for entry in entries if entry['name'].endswith('.trace') and entry['bytes'] > 0]
         if len(traces) != 1:

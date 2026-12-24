@@ -8,15 +8,15 @@ import (
 func TestProbeRequiresExactRunningBrowserVersion(t *testing.T) {
 	for _, output := range []string{
 		`{"version":"154.0.8037.9"}`,
-		`{"version":"158.0.8127.36","ready":true}`,
-		`{"version":"158.0.8127.36"} {}`,
-		`Google Chrome for Testing 158.0.8127.36`,
+		`{"version":"159.0.8154.112","ready":true}`,
+		`{"version":"159.0.8154.112"} {}`,
+		`Google Chrome for Testing 159.0.8154.112`,
 	} {
 		if err := checkProbeVersion([]byte(output)); err == nil {
 			t.Fatalf("accepted unusable startup response: %s", output)
 		}
 	}
-	if err := checkProbeVersion([]byte(`{"version":"158.0.8127.36"}`)); err != nil {
+	if err := checkProbeVersion([]byte(`{"version":"159.0.8154.112"}`)); err != nil {
 		t.Fatal(err)
 	}
 }

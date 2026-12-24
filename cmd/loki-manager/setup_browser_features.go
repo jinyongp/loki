@@ -19,7 +19,7 @@ type browserFeature struct {
 // Keep public descriptions here: upstream capability names alone do not explain
 // what a user can do, and devtools is unrelated to the task-management CLI.
 var browserFeatures = []browserFeature{
-	{"devtools", "Video recording and diagnostics", "Record WebM video, annotate screenshots and use developer diagnostics"},
+	{"devtools", "Video recording and diagnostics", "Record MP4 video, annotate screenshots and use developer diagnostics"},
 	{"pdf", "PDF export", "Save a page as a PDF"},
 	{"vision", "Visual interaction", "Interact with page coordinates and visual elements"},
 	{"network", "Network interception", "Mock and intercept browser requests"},

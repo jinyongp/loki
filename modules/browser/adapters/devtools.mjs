@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 
 const entry = process.argv[2];
 process.argv.splice(1, 1);
-const {puppeteer} = await import(pathToFileURL(path.resolve(path.dirname(entry), '..', 'third_party', 'index.js')));
+const {puppeteer} = await import(pathToFileURL(path.resolve(path.dirname(entry), '..', 'third_party', 'browser.js')));
 const {McpContext} = await import(pathToFileURL(path.resolve(path.dirname(entry), '..', 'McpContext.js')));
 const {McpPage} = await import(pathToFileURL(path.resolve(path.dirname(entry), '..', 'McpPage.js')));
 const initPage = McpPage.prototype.init;
@@ -75,7 +75,8 @@ puppeteer.launch = async options => {
     // Reload keeps the extension ID but replaces its worker. Do not attach to
     // the old target while Chrome is still delivering its destruction event.
     const previous = new Set(browser.targets());
-    const id = await install(directory, ...args);
+    const extension = await install(directory, ...args);
+    const {id} = extension;
     const manifest = JSON.parse(await fs.readFile(path.join(directory, 'manifest.json'), 'utf8'));
     if (manifest.background?.service_worker) {
       const target = await browser.waitForTarget(target => !previous.has(target) && target.type() === 'service_worker' && target.url().startsWith(`chrome-extension://${id}/`), {timeout: 10000});
@@ -84,7 +85,7 @@ puppeteer.launch = async options => {
       if (!worker) throw new Error(`Extension ${id} did not start its service worker`);
       await worker.evaluate(() => true);
     }
-    return id;
+    return extension;
   };
   return browser;
 };

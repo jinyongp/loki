@@ -17,7 +17,7 @@ import time
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-VERSIONS = {"node": "26.13.1", "chrome": "158.0.8127.36", "ffmpeg": "1013"}
+VERSIONS = {"node": "26.15.1", "chrome": "159.0.8154.112", "ffmpeg": "1013"}
 PLATFORMS = {
     ("linux", "amd64"): ("linux-x64", "tar.xz", "linux64", "linux"),
     ("linux", "arm64"): ("linux-arm64", "tar.xz", "linux-arm64", "linux-arm64"),
@@ -38,8 +38,8 @@ def native_target(mode):
 def urls(target):
     node_platform, node_format, chrome_platform, ffmpeg_platform = PLATFORMS[(target["os"], target["arch"])]
     return {
-        "node": f"https://nodejs.org/dist/v26.13.1/node-v26.13.1-{node_platform}.{node_format}",
-        "chrome": f"https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/{chrome_platform}/chrome-{chrome_platform}.zip",
+        "node": f"https://nodejs.org/dist/v26.15.1/node-v26.15.1-{node_platform}.{node_format}",
+        "chrome": f"https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/{chrome_platform}/chrome-{chrome_platform}.zip",
         "ffmpeg": f"https://cdn.playwright.dev/builds/ffmpeg/1013/ffmpeg-{ffmpeg_platform}.zip",
     }
 

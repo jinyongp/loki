@@ -19,11 +19,11 @@ import (
 	"strings"
 )
 
-const PlaywrightVersion = "0.0.86"
-const DevToolsVersion = "1.13.0"
-const NodeVersion = "26.13.1"
-const ChromeVersion = "158.0.8127.36"
-const PlaywrightCoreVersion = "1.66.0-alpha-2026-11-18"
+const PlaywrightVersion = "0.0.88"
+const DevToolsVersion = "1.17.0"
+const NodeVersion = "26.15.1"
+const ChromeVersion = "159.0.8154.112"
+const PlaywrightCoreVersion = "1.67.0-alpha-2026-12-17"
 
 var Capabilities = []string{"unsafe-code", "vision", "pdf", "devtools", "network", "storage", "testing", "tracing", "config", "extensions", "pwa", "webmcp", "third-party", "memory"}
 
@@ -268,8 +268,8 @@ func Prepare(ctx context.Context, o Options) (Launch, error) {
 	command.Stderr = o.Stderr
 	command.Env = runtimeEnvironment(os.Environ(), browsers)
 	if o.Engine == "playwright" {
-		// The pinned Playwright server registers its endpoint even for stdio
-		// sessions. Keep that descriptor with the leased browser profile.
+		// The pinned Playwright server registers an endpoint once its browser is
+		// bound. Keep that descriptor with the leased browser profile.
 		command.Env = append(command.Env, "PWTEST_SERVER_REGISTRY="+filepath.Join(profile, "playwright-registry"))
 	}
 	u := url.URL{Scheme: "file", Path: filepath.ToSlash(workspace)}

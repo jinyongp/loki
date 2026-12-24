@@ -305,14 +305,14 @@ func testSetupMenuKeyboardBackAndExit(t *testing.T, kind string) {
 		_, _ = io.WriteString(master, "\r")
 		waitFor("Optional features — video recording")
 		_, _ = io.WriteString(master, "\r")
-		waitFor("Record WebM video")
+		waitFor("Record MP4 video")
 		_, _ = io.WriteString(master, strings.Repeat("\x1b[B", len(browserFeatures)-1))
 		waitFor("Allow code execution")
 		_, _ = io.WriteString(master, "\x1b")
 		waitFor("Loki tools")
 		_, _ = io.WriteString(master, "\x1b")
 	} else if strings.HasPrefix(kind, "features-") {
-		transcript := waitFor("Record WebM video")
+		transcript := waitFor("Record MP4 video")
 		if !strings.Contains(transcript, "Video recording") {
 			t.Fatal("feature selector does not show the focused feature and its purpose", transcript)
 		}

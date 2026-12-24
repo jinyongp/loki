@@ -2,9 +2,9 @@
   "name": "@loki/browser",
   "version": "0.2.3",
   "private": true,
-  "engines": {"node": "26.13.1"},
+  "engines": {"node": "26.15.1"},
   "dependencies": {
-    "@playwright/mcp": "0.0.86",
-    "chrome-devtools-mcp": "1.13.0"
+    "@playwright/mcp": "0.0.88",
+    "chrome-devtools-mcp": "1.17.0"
   }
 }

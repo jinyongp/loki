@@ -104,8 +104,9 @@ are rejected rather than deleted.
 For browser features, choose **Manage tools > browser > Optional features** in
 `loki setup`. Navigation and screenshots are included. The multiselect shows
 existing selections and describes each feature: **Video recording and diagnostics
-[devtools]** provides WebM recording, and **PDF export [pdf]** saves PDFs. Space
-toggles, Enter saves, and Esc cancels. Saving preserves browser activation, so
+[devtools]** provides MP4 (AV1) recording, or WebM (VP9) when the requested file
+name ends in `.webm`, and **PDF export [pdf]** saves PDFs. Space toggles, Enter
+saves, and Esc cancels. Saving preserves browser activation, so
 configuring a disabled browser does not enable it. `loki status` shows selected
 features; reconnect the client's Loki MCP server after changing the selection.
 The upstream name `devtools` here is unrelated to the separate devtools CLI.
