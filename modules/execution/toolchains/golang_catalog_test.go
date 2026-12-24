@@ -26,8 +26,9 @@ func TestRepositoryManagedGoCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(catalog.Go) != 2 || catalog.Go[0].Version != "1.27.1" || catalog.Go[1].Version != "1.27.4" ||
-		catalog.Go[1].SHA256 != "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840" {
+	if len(catalog.Go) != 3 || catalog.Go[0].Version != "1.27.1" || catalog.Go[1].Version != "1.27.4" ||
+		catalog.Go[2].Version != "1.27.5" ||
+		catalog.Go[2].SHA256 != "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91" {
 		t.Fatalf("Go catalog = %#v", catalog.Go)
 	}
 }
@@ -69,7 +70,7 @@ func TestProvisionCatalogInstallsEveryGoRelease(t *testing.T) {
 		t.Fatal(err)
 	}
 	catalog := Catalog{Version: CatalogVersion}
-	for _, version := range []string{"1.27.1", "1.27.4"} {
+	for _, version := range []string{"1.27.1", "1.27.4", "1.27.5"} {
 		source := filepath.Join(artifacts, "go"+version+".linux-amd64.tar.gz")
 		writeTarGzip(t, source, []tarEntry{
 			{name: "go/bin/go", data: []byte("#!/bin/sh\n"), mode: 0755},

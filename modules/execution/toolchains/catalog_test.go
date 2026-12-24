@@ -18,7 +18,9 @@ func TestRepositoryManagedToolchainCatalog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(catalog.Node) != 2 || catalog.Node[0].Version != "26.9.0" || catalog.Node[1].Version != "26.13.1" {
+	if len(catalog.Node) != 3 || catalog.Node[0].Version != "26.9.0" || catalog.Node[1].Version != "26.13.1" ||
+		catalog.Node[2].Version != "26.15.1" ||
+		catalog.Node[2].SHA256 != "382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae" {
 		t.Fatalf("Node.js catalog = %#v", catalog.Node)
 	}
 	if len(catalog.Pnpm) != 2 || catalog.Pnpm[0].Version != "12.5.1" || catalog.Pnpm[1].Version != "12.21.0" {

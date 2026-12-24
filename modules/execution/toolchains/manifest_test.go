@@ -24,8 +24,8 @@ func TestRepositoryManifest(t *testing.T) {
 	}
 	for name, version := range map[string]string{
 		"gh":   "2.108.0",
-		"go":   "1.27.4",
-		"node": "26.13.1",
+		"go":   "1.27.5",
+		"node": "26.15.1",
 		"pnpm": "12.21.0",
 	} {
 		if got := artifacts[name].Version; got != version {
