@@ -138,6 +138,11 @@ func (b *Backend) runMigrationSource(ctx context.Context, action string) error {
 			return errComposeMigration
 		}
 	}
+	if backup {
+		if err := r.RequireMigrationArchiveRecipient(); err != nil {
+			return err
+		}
+	}
 	source, err := b.migrationVolume(ctx, "runtime-state")
 	if err != nil {
 		return err

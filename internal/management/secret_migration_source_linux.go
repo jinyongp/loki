@@ -125,6 +125,8 @@ func (b *DockerFullBackend) runSecretMigrationSource(ctx context.Context, candid
 		return err
 	} else if archive != nil && archive.Published {
 		return fmt.Errorf("published original source archive is unavailable; do not regenerate it")
+	} else if err := operation.RequireMigrationArchiveRecipient(); err != nil {
+		return err
 	}
 	intent := operation.SecretMigration.Intent
 	if intent.SourceRoot != "/var/lib/loki/runtime" {

@@ -22,6 +22,7 @@ import (
 	"loki/internal/execution"
 	"loki/internal/fault"
 	"loki/internal/host/lifecycle"
+	"loki/internal/host/lifecycle/compose"
 	hostpolicy "loki/internal/host/policy"
 	"loki/internal/management"
 	"loki/internal/platform/safeio"
@@ -378,10 +379,19 @@ func applyApplicationResource(args []string, stdout, stderr io.Writer) int {
 		return err
 	}, lifecycle.MutationOptions{InterruptActiveJobs: *interrupt})
 	if err != nil {
-		fmt.Fprintln(stderr, "resource policy was not committed:", fault.Public(err))
+		fmt.Fprintln(stderr, "resource policy was not committed:", applicationPolicyFailure(err))
 		return 1
 	}
 	return encodeAppliedApplicationPolicy(plan, stdout)
+}
+
+// applicationPolicyFailure hides private lifecycle details but keeps the
+// refusal that only the operator can resolve.
+func applicationPolicyFailure(err error) string {
+	if errors.Is(err, compose.ErrApplicationBackupRecipient) {
+		return compose.ErrApplicationBackupRecipient.Error()
+	}
+	return fault.Public(err)
 }
 
 func encodeAppliedApplicationPolicy(plan hostpolicy.ApplicationPlan, stdout io.Writer) int {

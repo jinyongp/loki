@@ -14,7 +14,6 @@ import (
 	"strings"
 	"time"
 
-	"loki/internal/control/appvalues"
 	controlpolicy "loki/internal/control/policy"
 	"loki/internal/host/lifecycle"
 )
@@ -125,6 +124,9 @@ func (b *Backend) prepareApplicationRestore(ctx context.Context, backupID string
 	if err != nil || backup.ApplicationBackup == nil {
 		return intent, lifecycle.ErrApplicationBackup
 	}
+	if err := requirePostQuantumRestoreTarget(*backup.ApplicationBackup); err != nil {
+		return intent, err
+	}
 	var manifest snapshotManifest
 	if recovery == nil {
 		directory, err := b.snapshotDirectory(backup.RuntimeRef)
@@ -145,7 +147,7 @@ func (b *Backend) prepareApplicationRestore(ctx context.Context, backupID string
 	if err != nil || recovery == nil && before.Identity.Version != 2 || recovery != nil && before.Identity.Version != 1 && before.Identity.Version != 2 || before.Policy != state.ApplicationPolicySHA256 {
 		return intent, lifecycle.ErrApplicationBackup
 	}
-	if err := b.requireRestoreSafetyRecipient(before.Identity); err != nil {
+	if err := b.requireApplicationBackupRecipient(before.Identity); err != nil {
 		return intent, err
 	}
 	resources, err = controlpolicy.CanonicalApplications(resources, before.BaseEnvironment)
@@ -173,17 +175,6 @@ func (b *Backend) prepareApplicationRestore(ctx context.Context, backupID string
 		return lifecycle.ApplicationRestoreIntent{}, err
 	}
 	return intent, nil
-}
-
-// requireRestoreSafetyRecipient refuses before admission when the safety backup
-// of the current application generation would have no usable recipient. Once
-// admitted, the active restore prevents choosing a new one.
-func (b *Backend) requireRestoreSafetyRecipient(current appvalues.ApplicationIdentity) error {
-	if current.Version != 2 {
-		return nil
-	}
-	_, err := b.applicationBackupRecipient()
-	return err
 }
 
 func (b *Backend) withApplicationRestore(ctx context.Context, intent *lifecycle.ApplicationRestoreIntent, use func(context.Context, *lifecycle.OperationJournal, lifecycle.OperationRecord) error) error {
@@ -215,7 +206,11 @@ func (b *Backend) withApplicationRestore(ctx context.Context, intent *lifecycle.
 			}
 		}
 		if record.ID == "" {
-			if err := b.requireRestoreSafetyRecipient(intent.Before); err != nil {
+			// An admitted restore prevents choosing another recipient or backup.
+			if err := requirePostQuantumRestoreTarget(intent.Backup); err != nil {
+				return err
+			}
+			if err := b.requireApplicationBackupRecipient(intent.Before); err != nil {
 				return err
 			}
 			if _, _, err := b.applicationRestoreBackup(ctx, *intent); err != nil {

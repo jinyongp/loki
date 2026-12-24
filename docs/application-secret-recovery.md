@@ -73,24 +73,34 @@ hard link가 없어야 한다. passphrase와 identity 내용을 argv에 넣지 �
 
 ```sh
 umask 077
-age-keygen -pq -o "$STATE/operator-age-identity"
-RECIPIENT=$(age-keygen -y "$STATE/operator-age-identity")
+age-keygen -pq -o "$STATE/operator-age-pq-identity"
+RECIPIENT=$(age-keygen -y "$STATE/operator-age-pq-identity")
 ```
 
-`-pq`에는 age 1.3.0 이상이 필요하다. X25519 recipient(`age1...`)로는 새
-이관이나 백업을 시작할 수 없다. 0.2.23 이하에서 X25519로 만든 백업과
-기록은 계속 읽고, 원래 identity로 복원할 수 있다.
+`-pq`에는 age 1.3.0 이상이 필요하다. 0.2.23 이하에서 쓰던
+`operator-age-identity`는 덮어쓰거나 지우지 않는다. 그 키로 만든 X25519
+백업은 새 키로 열 수 없다.
 
+X25519 recipient(`age1...`)로는 새 이관이나 백업을 시작할 수 없다.
 0.2.23 이하에서 X25519 recipient를 설정한 host는 업그레이드한 뒤 첫 백업에서
 `loki host backup --application-backup-recipient "$RECIPIENT"`로 새
 recipient를 지정한다. 지정하기 전에는 앱 백업이 필요한 lifecycle 작업이
 거절된다. source archive를 만들기 전에 멈춘 X25519 이관은
 `rollback --approve`로 취소하고 새 recipient로 다시 prepare한다.
+업그레이드가 중단되면 다음 host 작업이 이미지와 CLI를 모두 이전 버전으로
+되돌린다. 이때는 업그레이드를 다시 마친 뒤 새 recipient를 지정한다.
 
 0.2.23 이하의 CLI는 양자내성 recipient가 적힌 host 기록을 읽지 못하고,
 그 버전의 이미지는 양자내성 백업을 만들지 못한다. 앱 값을 쓰는 host에서는
 되돌리는 작업도 먼저 현재 상태를 새 recipient로 백업하므로, 업그레이드한
 뒤에는 0.2.23 이하로 되돌리지 않는다.
+
+Compose 앱 백업의 복원은 그 백업을 만든 프로그램도 함께 선택한다. 그래서
+X25519 앱 백업은 업그레이드한 host에서 복원하지 않으며 prepare가 거절한다.
+그 값이 필요하면 백업을 만든 버전을 별도의 새 배포로 설치하고, 그 버전의
+`loki`로 아래 "호스트 이력을 잃은 경우"의 절차를 따라 원래 identity로
+복원한다. 확인한 뒤 새 배포를 업그레이드하고 새 recipient를 지정한다.
+원래 host와 백업은 그대로 둔다.
 
 ## 원본을 보존하는 이관
 
@@ -147,7 +157,7 @@ unlock된 상태에서 진행된다. apply가 수동 protection을 기다리면 
 ```sh
 loki host application-restore compose recover \
   --state-root "$STATE" --project "$PROJECT" \
-  --identity-file "$STATE/operator-age-identity" \
+  --identity-file "$STATE/operator-age-pq-identity" \
   --protection init --stdin < /private/new-candidate-passphrase
 loki host application-restore compose status \
   --state-root "$STATE" --project "$PROJECT"

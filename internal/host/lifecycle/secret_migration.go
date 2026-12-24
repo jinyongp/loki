@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -328,6 +329,22 @@ func detachedMigrationRecord(r OperationRecord) OperationRecord {
 	var detached OperationRecord
 	_ = json.Unmarshal(b, &detached)
 	return detached
+}
+
+// RequireMigrationArchiveRecipient refuses to create a source archive for an
+// X25519 recipient that an earlier release admitted. The admitted program does
+// the encryption and may predate the rule. A recorded archive may continue.
+func (r OperationRecord) RequireMigrationArchiveRecipient() error {
+	if r.SecretMigration == nil {
+		return errSecretMigration
+	}
+	if r.SecretMigration.Archive != nil {
+		return nil
+	}
+	if _, err := appvalues.PostQuantumRecipient(r.SecretMigration.Intent.Recipient); err != nil {
+		return fmt.Errorf("cancel this migration with rollback --approve and prepare it again: %w", err)
+	}
+	return nil
 }
 
 func (j *OperationJournal) BeginSecretMigration(intent SecretMigrationIntent, now time.Time) (OperationRecord, error) {

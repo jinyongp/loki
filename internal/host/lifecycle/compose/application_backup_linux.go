@@ -48,7 +48,11 @@ func (b *Backend) applicationAdministrator(ctx context.Context, state runtimeSta
 	return private.RunPrivate(ctx, nil, input, args...)
 }
 
-var errApplicationBackupRecipient = fmt.Errorf("%w; run loki host backup --application-backup-recipient first: %w", lifecycle.ErrApplicationBackup, appvalues.ErrPostQuantumRecipient)
+// ErrApplicationBackupRecipient contains only operator instructions, so a
+// command that hides private lifecycle failures can still show it.
+var ErrApplicationBackupRecipient = fmt.Errorf("application backups require a post-quantum age recipient (age1pq1...); create its identity with age-keygen -pq, then run loki host backup --application-backup-recipient RECIPIENT: %w", lifecycle.ErrApplicationBackup)
+
+var errPreQuantumRestoreTarget = fmt.Errorf("this backup was made by Loki 0.2.23 or earlier, which cannot back up to a post-quantum recipient; restore it into a separate new deployment with that release's own loki command, then update that deployment: %w", lifecycle.ErrApplicationBackup)
 
 func (b *Backend) configuredApplicationBackupRecipient() (string, error) {
 	var configuration struct {
@@ -64,12 +68,53 @@ func (b *Backend) configuredApplicationBackupRecipient() (string, error) {
 func (b *Backend) applicationBackupRecipient() (string, error) {
 	recipient, err := b.configuredApplicationBackupRecipient()
 	if err != nil {
-		return "", errApplicationBackupRecipient
+		return "", ErrApplicationBackupRecipient
 	}
 	if _, err := appvalues.PostQuantumRecipient(recipient); err != nil {
-		return "", errApplicationBackupRecipient
+		return "", ErrApplicationBackupRecipient
 	}
 	return recipient, nil
+}
+
+// requireApplicationBackupRecipient refuses when a backup of the current
+// application generation would have no usable recipient.
+func (b *Backend) requireApplicationBackupRecipient(current appvalues.ApplicationIdentity) error {
+	if current.Version != 2 {
+		return nil
+	}
+	_, err := b.applicationBackupRecipient()
+	return err
+}
+
+// CheckApplicationBackup is read-only. It reports the refusal that the recovery
+// backup would reach only after the approved Job interruption.
+func (b *Backend) CheckApplicationBackup(ctx context.Context) error {
+	if _, err := b.applicationBackupRecipient(); err == nil {
+		return nil
+	}
+	state, found, err := b.loadRuntime()
+	if err != nil || !found || state.ApplicationRuntimeRoot == "" {
+		return err
+	}
+	resources, err := b.currentApplicationCatalog()
+	if err != nil {
+		return err
+	}
+	metadata, err := b.migrationMetadata(ctx, state, resources, false)
+	if err != nil {
+		return err
+	}
+	return b.requireApplicationBackupRecipient(metadata.Identity)
+}
+
+// requirePostQuantumRestoreTarget refuses a backup whose own program predates
+// post-quantum recipients. A paired restore selects that program, which could
+// then never back up the restored values for this host.
+func requirePostQuantumRestoreTarget(backup lifecycle.ApplicationBackupCheckpoint) error {
+	if _, err := appvalues.PostQuantumRecipient(backup.Intent.Recipient); err != nil {
+		return errPreQuantumRestoreTarget
+	}
+	return nil
 }
 
 // publishApplicationBackupRecipient keeps an existing choice unless the operator

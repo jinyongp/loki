@@ -3,6 +3,7 @@ package lifecycle
 import (
 	"errors"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -69,5 +70,27 @@ func TestJournalReadsRecordedX25519RecipientsWithoutAdmittingNewOnes(t *testing.
 	changed.Recipient = postQuantum
 	if _, err := j.BeginApplicationBackup(backup.ID, changed, now); err == nil {
 		t.Fatal("recorded backup changed its original recipient")
+	}
+}
+
+// The admitted program encrypts the source archive, so an X25519 migration may
+// continue only when an earlier release already recorded its archive.
+func TestRecordedX25519MigrationCannotCreateItsSourceArchive(t *testing.T) {
+	legacy, err := age.GenerateX25519Identity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	intent := migrationIntentFixture(t, privateLifecycleRoot(t))
+	record := OperationRecord{SecretMigration: &SecretMigrationOperation{Intent: intent}}
+	if err := record.RequireMigrationArchiveRecipient(); err != nil {
+		t.Fatal("post-quantum archive", err)
+	}
+	record.SecretMigration.Intent.Recipient = legacy.Recipient().String()
+	if err := record.RequireMigrationArchiveRecipient(); !errors.Is(err, appvalues.ErrPostQuantumRecipient) || !strings.Contains(err.Error(), "rollback --approve") {
+		t.Fatal("new X25519 archive", err)
+	}
+	record.SecretMigration.Archive = &MigrationArchiveCheckpoint{CipherSHA256: strings.Repeat("a", 64), Bytes: 1}
+	if err := record.RequireMigrationArchiveRecipient(); err != nil {
+		t.Fatal("recorded X25519 archive could not continue", err)
 	}
 }

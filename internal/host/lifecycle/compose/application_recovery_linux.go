@@ -151,6 +151,9 @@ func (b *Backend) importNewDeploymentArchive(ctx context.Context, sourceRoot, ba
 	if err != nil || backup.Installed == nil || backup.ApplicationBackup == nil || !backup.ApplicationBackup.Complete() {
 		return a, lifecycle.ErrApplicationBackup
 	}
+	if err := requirePostQuantumRestoreTarget(*backup.ApplicationBackup); err != nil {
+		return a, err
+	}
 	sourceBackend, err := Open(Config{StateRoot: sourceRoot, Runner: b.runner})
 	if err != nil {
 		return a, err

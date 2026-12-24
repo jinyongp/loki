@@ -16,6 +16,12 @@ type TransactionMaintenance interface {
 	EndJobMaintenance(context.Context, string) error
 }
 
+// ApplicationBackupAdmission lets an adapter refuse an operation whose recovery
+// backup cannot be made before that operation interrupts any Job.
+type ApplicationBackupAdmission interface {
+	CheckApplicationBackup(context.Context) error
+}
+
 type maintenanceInterruptionKey struct{}
 
 // Carry the manager's explicit choice only until it is durably recorded in the
@@ -65,6 +71,13 @@ func (e *TransactionEngine) beginMaintenance(ctx context.Context, journal *Opera
 			return errors.New("deployment adapter cannot honor the recorded Job fence")
 		}
 		return nil
+	}
+	if interrupt && record.Maintenance == nil {
+		if admission, ok := e.Backend.(ApplicationBackupAdmission); ok {
+			if err := admission.CheckApplicationBackup(ctx); err != nil {
+				return err
+			}
+		}
 	}
 	record, err := journal.requireMaintenance(record.ID, interrupt)
 	if err != nil {

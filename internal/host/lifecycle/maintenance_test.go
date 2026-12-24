@@ -180,6 +180,42 @@ func TestMaintenanceOperationIDPreservesIdentity(t *testing.T) {
 	}
 }
 
+type refusingBackupBackend struct {
+	*guardedTransactionBackend
+	refusal error
+	checks  int
+}
+
+func (b *refusingBackupBackend) CheckApplicationBackup(context.Context) error {
+	b.checks++
+	return b.refusal
+}
+
+func TestUnusableApplicationBackupIsRefusedBeforeInterruptingJobs(t *testing.T) {
+	store, backend, _, _, now, _ := transactionFixture(t)
+	engine, plan := preparedTransaction(t, store, backend, now)
+	guard := &refusingBackupBackend{
+		guardedTransactionBackend: &guardedTransactionBackend{fakeTransactionBackend: backend, t: t, root: store.Root},
+		refusal:                   errors.New("no usable recipient"),
+	}
+	engine.Backend = guard
+	manager := Manager{Store: store, Jobs: &fakeJobInventory{}, Maintainer: engine}
+	if _, err := manager.Backup(t.Context(), MutationOptions{InterruptActiveJobs: true}); !errors.Is(err, guard.refusal) {
+		t.Fatal("backup", err)
+	}
+	if _, err := engine.Apply(t.Context(), ApplyRequest{Plan: plan, Options: ApplyOptions{InterruptActiveJobs: true}}); !errors.Is(err, guard.refusal) {
+		t.Fatal("apply", err)
+	}
+	if guard.checks != 2 || len(guard.ids) != 0 || backend.nextSnapshot != 0 {
+		t.Fatalf("refusal came after Job interruption: checks=%d begins=%d snapshots=%d", guard.checks, len(guard.ids), backend.nextSnapshot)
+	}
+	// Without an approved interruption, admission itself protects active Jobs.
+	guard.refusal = nil
+	if _, err := manager.Backup(t.Context(), MutationOptions{}); err != nil || guard.checks != 2 {
+		t.Fatal("refused operations blocked the next one", guard.checks, err)
+	}
+}
+
 func TestManagerBackupPersistsExplicitInterruption(t *testing.T) {
 	store, backend, _, _, now, _ := transactionFixture(t)
 	engine, _ := preparedTransaction(t, store, backend, now)

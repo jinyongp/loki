@@ -3,8 +3,10 @@
 package compose
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,6 +29,10 @@ func TestApplicationRestoreRefusesUnusableSafetyRecipientBeforeAdmission(t *test
 	if err := os.WriteFile(filepath.Join(b.root, "application-backup.json"), []byte(`{"recipient":"`+legacy.Recipient().String()+`"}`), 0600); err != nil {
 		t.Fatal(err)
 	}
+	hybrid, err := age.GenerateHybridIdentity()
+	if err != nil {
+		t.Fatal(err)
+	}
 	generation := composeGeneration(t, "0.49.0", "a")
 	policy, reference := strings.Repeat("b", 64), filepath.Join(b.snapshotRoot, "recorded")
 	identity := appvalues.ApplicationIdentity{Version: 2, UID: 10006, GID: 10006, AgentUID: 10000, MetadataGID: 10001, DeploymentID: "deployment-" + strings.Repeat("a", 32), RunnerID: "123e4567-e89b-42d3-a456-426614174441", ActiveGeneration: strings.Repeat("a", 32), PolicySHA256: policy}
@@ -34,28 +40,76 @@ func TestApplicationRestoreRefusesUnusableSafetyRecipientBeforeAdmission(t *test
 	intent := lifecycle.ApplicationRestoreIntent{
 		Version: 1, Mode: "compose", BackupID: "sha256:" + strings.Repeat("c", 64), RuntimeRef: reference,
 		Backup: lifecycle.ApplicationBackupCheckpoint{
-			Intent:  lifecycle.ApplicationBackupIntent{Version: 1, Operation: "123e4567-e89b-42d3-a456-426614174442", Identity: identity, Policy: policy, Resources: []controlpolicy.ApplicationResource{}, Recipient: legacy.Recipient().String(), Directory: filepath.Join(reference, "applications")},
+			Intent:  lifecycle.ApplicationBackupIntent{Version: 1, Operation: "123e4567-e89b-42d3-a456-426614174442", Identity: identity, Policy: policy, Resources: []controlpolicy.ApplicationResource{}, Recipient: hybrid.Recipient().String(), Directory: filepath.Join(reference, "applications")},
 			Exports: []appvalues.ApplicationExportProof{},
 		},
 		Before: identity, BeforeResources: []controlpolicy.ApplicationResource{}, ExpectedPolicy: policy, Policy: policy, CandidateGeneration: strings.Repeat("d", 32),
 		BeforeImage: image, TargetImage: image, BeforeProgram: generation.ID, TargetProgram: generation.ID,
 	}
-	if !intent.Valid() {
-		t.Fatal("recorded X25519 backup is no longer a valid restore source")
+	refused := func(want error) {
+		t.Helper()
+		if !intent.Valid() {
+			t.Fatal("restore intent fixture is invalid")
+		}
+		err := b.withApplicationRestore(t.Context(), &intent, func(context.Context, *lifecycle.OperationJournal, lifecycle.OperationRecord) error {
+			t.Fatal("unusable restore was admitted")
+			return nil
+		})
+		if !errors.Is(err, want) || len(runner.snapshot()) != 0 {
+			t.Fatal("restore admission", err)
+		}
 	}
-	err = b.withApplicationRestore(t.Context(), &intent, func(context.Context, *lifecycle.OperationJournal, lifecycle.OperationRecord) error {
-		t.Fatal("restore ran without a usable safety recipient")
-		return nil
-	})
-	if !errors.Is(err, appvalues.ErrPostQuantumRecipient) || len(runner.snapshot()) != 0 {
-		t.Fatal("restore admission", err)
+	refused(ErrApplicationBackupRecipient)
+	if err := b.ConfigureApplicationBackup(t.Context(), hybrid.Recipient().String()); err != nil {
+		t.Fatal("refused restore still blocked a new recipient", err)
+	}
+	// The program in an X25519 backup could never back this host up again.
+	intent.Backup.Intent.Recipient = legacy.Recipient().String()
+	refused(errPreQuantumRestoreTarget)
+}
+
+type identityRunner struct {
+	*fakeRunner
+	version string
+}
+
+func (r identityRunner) RunPrivate(ctx context.Context, env []string, input io.Reader, args ...string) ([]byte, error) {
+	body, err := r.fakeRunner.RunPrivate(ctx, env, input, args...)
+	return bytes.Replace(body, []byte(`"identity":{"version":1`), []byte(`"identity":{"version":`+r.version), 1), err
+}
+
+func TestApplicationBackupCheckRefusesOnlyHostsThatNeedARecipient(t *testing.T) {
+	b, runner, workspace := composeBackendFixture(t)
+	if err := b.CheckApplicationBackup(t.Context()); err != nil {
+		t.Fatal("host without a runtime", err)
+	}
+	state, err := b.stateFor(composeGeneration(t, "0.49.0", "a"), lifecycle.InstallationState{Scope: "system", Workspace: workspace}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.ApplicationStateSource = "/var/lib/docker/volumes/fixture/_data/generations/" + strings.Repeat("a", 32)
+	state.ApplicationRuntimeRoot = "/dev/shm/loki-source-owned/secrets"
+	state.ApplicationPolicySHA256 = strings.Repeat("b", 64)
+	if err := b.saveRuntime(state); err != nil {
+		t.Fatal(err)
+	}
+	b.runner = identityRunner{runner, "1"}
+	if err := b.CheckApplicationBackup(t.Context()); err != nil {
+		t.Fatal("host without application values", err)
+	}
+	b.runner = identityRunner{runner, "2"}
+	if err := b.CheckApplicationBackup(t.Context()); !errors.Is(err, ErrApplicationBackupRecipient) {
+		t.Fatal("application values without a recipient", err)
 	}
 	hybrid, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := b.ConfigureApplicationBackup(t.Context(), hybrid.Recipient().String()); err != nil {
-		t.Fatal("refused restore still blocked a new recipient", err)
+		t.Fatal(err)
+	}
+	if err := b.CheckApplicationBackup(t.Context()); err != nil {
+		t.Fatal("configured host", err)
 	}
 }
 
@@ -74,7 +128,7 @@ func TestApplicationBackupConfigurationRequiresPostQuantumRecipient(t *testing.T
 	unavailable := func(stage string) {
 		t.Helper()
 		_, err := b.applicationBackupRecipient()
-		if !errors.Is(err, lifecycle.ErrApplicationBackup) || !errors.Is(err, appvalues.ErrPostQuantumRecipient) || !strings.Contains(err.Error(), "--application-backup-recipient") {
+		if !errors.Is(err, lifecycle.ErrApplicationBackup) || !errors.Is(err, ErrApplicationBackupRecipient) {
 			t.Fatalf("%s: new backup recipient error = %v", stage, err)
 		}
 	}
