@@ -184,7 +184,7 @@ func runHostIntegration(args []string, stdout, stderr io.Writer) int {
 	backend.Progress = reporter
 	manager := lifecycle.Manager{
 		Store: store, Jobs: backend, Maintainer: &lifecycle.TransactionEngine{
-			Store: store, Backend: backend, Now: lifecycleTimeNow, Progress: reporter,
+			Store: store, Backend: backend, ReleaseAssets: hostRecoveryReleaseAssets(store), Now: lifecycleTimeNow, Progress: reporter,
 		}, Now: lifecycleTimeNow,
 	}
 

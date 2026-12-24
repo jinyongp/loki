@@ -29,6 +29,17 @@ func managedHostCLIReleaseAssetsForStore(ctx context.Context, store *lifecycle.F
 	return &managedHostCLIReleaseAssets{System: snapshot.Installation.Scope == "system"}, nil
 }
 
+// hostRecoveryReleaseAssets lets an operation that does not change the release
+// first recover an interrupted update together with its CLI link. A store
+// without an installation has no release switch to recover.
+func hostRecoveryReleaseAssets(store *lifecycle.FileStore) lifecycle.ManagedReleaseAssets {
+	assets, err := managedHostCLIReleaseAssetsForStore(context.Background(), store)
+	if err != nil {
+		return nil
+	}
+	return assets
+}
+
 func (m *managedHostCLIReleaseAssets) ValidateCurrent(ctx context.Context, generation lifecycle.Generation) error {
 	if err := ctx.Err(); err != nil {
 		return err

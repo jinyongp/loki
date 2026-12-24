@@ -139,6 +139,33 @@ func TestManagedHostCLIReleaseAssetsSwitchAndRestore(t *testing.T) {
 	}
 }
 
+// Every host operation can be the first one after an interrupted update, and an
+// integration can be configured before anything is installed.
+func TestHostRecoveryReleaseAssetsFollowInstallation(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "state")
+	if err := os.Mkdir(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	store, err := lifecycle.OpenFileStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if assets := hostRecoveryReleaseAssets(store); assets != nil {
+		t.Fatalf("uninstalled host has release assets: %#v", assets)
+	}
+	workspace := filepath.Join(t.TempDir(), "workspace")
+	if err := os.Mkdir(workspace, 0700); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	if err := store.InitializeInstall(t.Context(), managedCLIGenerationFixture(t, "1.2.3", now, []byte("#!/bin/sh\n")), lifecycle.InstallationState{Scope: "system", Workspace: workspace}, now); err != nil {
+		t.Fatal(err)
+	}
+	if assets, ok := hostRecoveryReleaseAssets(store).(*managedHostCLIReleaseAssets); !ok || !assets.System {
+		t.Fatalf("installed host release assets = %#v", assets)
+	}
+}
+
 func TestManagedHostCLIReleaseAssetsRejectMissingStagedCandidate(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	now := time.Date(2026, 9, 26, 12, 0, 0, 0, time.UTC)

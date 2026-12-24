@@ -115,7 +115,7 @@ func runHostLegacyVaultImport(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, Now: lifecycleTimeNow}
+	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, ReleaseAssets: hostRecoveryReleaseAssets(store), Now: lifecycleTimeNow}
 	manager := lifecycle.Manager{
 		Store: store, Jobs: backend, Maintainer: engine, Now: lifecycleTimeNow,
 	}

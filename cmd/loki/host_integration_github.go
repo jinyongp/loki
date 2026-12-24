@@ -522,7 +522,7 @@ func applyManagedGitHubCandidate(ctx context.Context, action string, options hos
 		return err
 	}
 	backend.Progress = reporter
-	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, Now: lifecycleTimeNow, Progress: reporter}
+	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, ReleaseAssets: hostRecoveryReleaseAssets(store), Now: lifecycleTimeNow, Progress: reporter}
 	manager := lifecycle.Manager{Store: store, Jobs: backend, Maintainer: engine, Now: lifecycleTimeNow}
 	enabled := true
 	if action == "rotate" {

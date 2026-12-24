@@ -124,6 +124,29 @@ func TestTransactionRollbackRestoresManagedReleaseAssets(t *testing.T) {
 	}
 }
 
+func TestTransactionLeavesReleaseAssetsAloneWhenOperationKeptRelease(t *testing.T) {
+	store, backend, active, _, now, _ := transactionFixture(t)
+	assets := &fakeManagedReleaseAssets{current: active.ID, restoreErr: errors.New("CLI link is not managed here")}
+	engine := &TransactionEngine{
+		Store: store, Backend: backend, ReleaseAssets: assets, Now: func() time.Time { return now },
+	}
+	integrations := DefaultManagedIntegrationState()
+	integrations.Browser.Enabled = true
+	if err := store.CommitManagedIntegrations(t.Context(), integrations, "fixture-browser-enabled", now.Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	backend.healthErr = errors.New("component unhealthy")
+
+	err := engine.SetComponent(t.Context(), "browser", false)
+	var recovery *RecoveryFailedError
+	if err == nil || !strings.Contains(err.Error(), "component unhealthy") || errors.As(err, &recovery) {
+		t.Fatalf("component change error = %v", err)
+	}
+	if len(assets.restored) != 0 || backend.current != active.ID {
+		t.Fatalf("component recovery changed release assets: restored=%#v runtime=%q", assets.restored, backend.current)
+	}
+}
+
 func TestTransactionRecoversInterruptedManagedReleaseSwitch(t *testing.T) {
 	store, backend, active, candidate, now, _ := transactionFixture(t)
 	assets := &fakeManagedReleaseAssets{current: active.ID}

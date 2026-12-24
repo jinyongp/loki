@@ -416,7 +416,7 @@ func runHostMaintenance(action string, args []string, stdout, stderr io.Writer) 
 			return 1
 		}
 	}
-	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, Now: lifecycleTimeNow}
+	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, ReleaseAssets: hostRecoveryReleaseAssets(store), Now: lifecycleTimeNow}
 	if action == "restore" || action == "rollback" {
 		releaseAssets, assetsErr := managedHostCLIReleaseAssetsForStore(context.Background(), store)
 		if assetsErr != nil {

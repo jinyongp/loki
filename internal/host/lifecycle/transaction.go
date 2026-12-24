@@ -1006,7 +1006,7 @@ func (e *TransactionEngine) restoreRecoveryBackup(ctx context.Context, backup Ba
 	if err := e.Backend.Restore(ctx, backup.RuntimeRef); err != nil {
 		return err
 	}
-	if e.ReleaseAssets != nil && backup.Installed != nil {
+	if e.ReleaseAssets != nil && backup.Installed != nil && releaseAssetsMutate(backup.Reason) {
 		if err := e.ReleaseAssets.Restore(ctx, *backup.Installed); err != nil {
 			return err
 		}

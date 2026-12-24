@@ -29,7 +29,7 @@ func runHostGitHubBrowserSetup(options hostIntegrationOptions, store *lifecycle.
 		defer stop()
 		backend.Progress = reporter
 		manager := lifecycle.Manager{Store: store, Jobs: backend, Maintainer: &lifecycle.TransactionEngine{
-			Store: store, Backend: backend, Now: lifecycleTimeNow, Progress: reporter,
+			Store: store, Backend: backend, ReleaseAssets: hostRecoveryReleaseAssets(store), Now: lifecycleTimeNow, Progress: reporter,
 		}}
 		return manager.RecoverManagedIntegration(ctx, lifecycle.MutationOptions{InterruptActiveJobs: options.InterruptJobs})
 	}

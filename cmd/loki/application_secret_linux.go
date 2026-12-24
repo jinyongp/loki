@@ -347,7 +347,7 @@ func applyApplicationResource(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	backend.ExpectedApplicationPolicy = plan.Policy
-	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend}
+	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, ReleaseAssets: hostRecoveryReleaseAssets(store)}
 	manager := lifecycle.Manager{Store: store, Jobs: backend, Maintainer: engine}
 	err = manager.UpdateManagedIntegration(context.Background(), "application", func(ctx context.Context, s *lifecycle.FileStore) error {
 		// This runs under the existing host lock after a durable admission fence

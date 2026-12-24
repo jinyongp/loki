@@ -120,7 +120,7 @@ func runHostSigningSetup(action string, args []string, stdout, stderr io.Writer)
 		return 1
 	}
 	backend.Progress = reporter
-	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, Now: lifecycleTimeNow, Progress: reporter}
+	engine := &lifecycle.TransactionEngine{Store: store, Backend: backend, ReleaseAssets: hostRecoveryReleaseAssets(store), Now: lifecycleTimeNow, Progress: reporter}
 	manager := lifecycle.Manager{Store: store, Jobs: backend, Maintainer: engine, Now: lifecycleTimeNow}
 	err = manager.UpdateManagedComponentIntegration(context.Background(), "signing", true, func(ctx context.Context, store *lifecycle.FileStore) error {
 		credentialDigest, writeErr := store.WriteManagedIntegrationFile(ctx, lifecycle.ManagedSigningCredentialFile, material.PrivateKey)
