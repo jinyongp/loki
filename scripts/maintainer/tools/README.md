@@ -40,7 +40,7 @@ Metadata generated from arbitrary acquired bytes is insufficient as a trust root
 `build_go_vendor.py --inputs REVIEWED-SOURCE --output FRESH-DIRECTORY`
 prepares GitHub CLI or devtools from its finite pinned source commit on the
 native Linux target. The recipe binds the source archive's primary HTTPS URL,
-version, commit, length, hash, root and source notices. Pinned Go 1.27.1 builds
+version, commit, length, hash, root and source notices. Pinned Go 1.27.5 builds
 the declared program with read-only modules; Go and dependency notices are
 retained from that exact linked graph. It emits a vendor archive and receipt
 for the full module producer. Source archive hashes measured over HTTPS remain
@@ -147,7 +147,7 @@ with explicit local/WSL/SSH connection arguments. See the fresh
 and a synchronized Codex loader overlay; it does not install or upload a plugin.
 
 `build_manager_bundle.py --output DIRECTORY` builds the portable manager with
-pinned Go 1.27.1 on its actual native host. It produces a normalized ZIP and
+pinned Go 1.27.5 on its actual native host. It produces a normalized ZIP and
 binary/archive integrity receipt, includes Go and dependency notices from the
 exact linked dependency graph, and declares an empty included-tools collection.
 No Node, Chrome, appliance, provider credentials, or product tools are installed

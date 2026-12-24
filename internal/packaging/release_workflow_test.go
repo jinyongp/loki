@@ -92,7 +92,7 @@ func TestSelectiveReleasePublicationNeedsExactFinalGate(t *testing.T) {
 	}
 	var lifecycle bool
 	for _, step := range jobs["publish"].Steps {
-		if strings.HasPrefix(step.Uses, "releaseway/actions@b6f17f2ffe2c8fd92bdf6be4729e1e56d151bef3") {
+		if strings.HasPrefix(step.Uses, "releaseway/actions@d0ffa47210620ca523305888b68af27baec5242d") {
 			lifecycle = true
 			if step.With["upload-concurrency"] != "4" {
 				t.Fatal("publisher must use four bounded simultaneous uploads")

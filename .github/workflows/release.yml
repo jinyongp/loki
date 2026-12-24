@@ -60,7 +60,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -74,8 +74,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,7 +112,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -126,8 +126,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-plan
@@ -159,7 +159,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -173,8 +173,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-plan
@@ -216,7 +216,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -230,8 +230,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-plan
@@ -343,7 +343,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -357,8 +357,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - name: Prepare the pinned native search test prerequisite
         run: python3 scripts/maintainer/tools/prepare_test_tools.py --output test-tools
       - name: Final source contracts and release selection fixtures
@@ -386,7 +386,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: true
       - name: Check actual keyboard selection, cancellation and terminal restoration
         run: go test -timeout=90s ./cmd/loki-manager -run TestSetup -v
@@ -406,7 +406,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -420,8 +420,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-plan
@@ -470,7 +470,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -484,8 +484,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-plan
@@ -567,7 +567,7 @@ jobs:
           fetch-tags: true
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
           cache: false
       - id: go-cache-paths
         run: |
@@ -581,8 +581,8 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ steps.go-cache-paths.outputs.paths }}
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
-          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.4-${{ hashFiles('go.sum') }}-
+          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-${{ hashFiles('**/*.go', 'packaging/tools/inputs/*-source-*.json', 'scripts/maintainer/tools/build_go_vendor.py') }}
+          restore-keys: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-1.27.5-${{ hashFiles('go.sum') }}-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: release-plan
@@ -695,7 +695,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: publication/pages
 
@@ -729,7 +729,7 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           sh scripts/maintainer/publish-tag.sh "v$RELEASE" "$GITHUB_SHA"
       - id: release
-        uses: releaseway/actions@b6f17f2ffe2c8fd92bdf6be4729e1e56d151bef3 # v0.8.0
+        uses: releaseway/actions@d0ffa47210620ca523305888b68af27baec5242d # v0.9.1
         with:
           tag: v${{ needs.plan.outputs.version }}
           commit: ${{ github.sha }}

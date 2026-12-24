@@ -81,8 +81,10 @@ func TestBrowserHTTPClientsOwnDistinctSessions(t *testing.T) {
 
 func TestRejectedBrowserInitializationReleasesEngines(t *testing.T) {
 	stopped := make(chan struct{}, 1)
+	var created atomic.Int32
 	base := mcp.NewServer(&mcp.Implementation{Name: "base", Version: "0.2.0"}, nil)
 	pool := newBrowserSessionPool(base, func(context.Context) (*mcp.Server, *toolproxy.Group, func(), error) {
+		created.Add(1)
 		server := mcp.NewServer(&mcp.Implementation{Name: "isolated", Version: "0.2.0"}, nil)
 		return server, &toolproxy.Group{}, func() { stopped <- struct{}{} }, nil
 	})
@@ -94,6 +96,11 @@ func TestRejectedBrowserInitializationReleasesEngines(t *testing.T) {
 	handler.ServeHTTP(response, request)
 	if response.Code != http.StatusUnsupportedMediaType {
 		t.Fatalf("rejected initialization status = %d", response.Code)
+	}
+	// The SDK may reject the request before asking for a session server. Either
+	// no engines were started, or every started engine must be released.
+	if created.Load() == 0 {
+		return
 	}
 	select {
 	case <-stopped:

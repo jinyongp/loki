@@ -251,7 +251,7 @@ func TestOCIJobFixtureImageContainsGatewayAssets(t *testing.T) {
 	body := mustRead(t, filepath.Join(root, "internal", "platform", "sandbox", "testdata", "oci-image", "Dockerfile"))
 	for _, required := range []string{
 		"docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183",
-		"FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:",
+		"FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:",
 		"ARG TARGETOS",
 		"ARG TARGETARCH",
 		"--mount=type=cache,target=/go/pkg/mod",
