@@ -35,7 +35,7 @@ func TestRepositoryManagedToolchainCatalog(t *testing.T) {
 		catalog.UV[1].SHA256 != "a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5" {
 		t.Fatalf("uv catalog = %#v", catalog.UV)
 	}
-	if len(catalog.Rust) != 2 || catalog.Rust[0].Version != "1.98.1" || catalog.Rust[1].Version != "1.100.0" {
+	if len(catalog.Rust) != 1 || catalog.Rust[0].Version != "1.100.1" {
 		t.Fatalf("Rust catalog = %#v", catalog.Rust)
 	}
 }
