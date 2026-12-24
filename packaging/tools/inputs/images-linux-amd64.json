@@ -5,8 +5,8 @@
     "arch": "amd64",
     "mode": "full"
   },
-  "base": "docker.io/library/ubuntu@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a",
-  "buildkit": "docker.io/moby/buildkit@sha256:7583a0667093d941826bcd1d2878d6a360dfd08a82c93e6d6a6f6cce78801e12",
+  "base": "docker.io/library/ubuntu@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a",
+  "buildkit": "docker.io/moby/buildkit@sha256:8733a13224e377fe2559853a728b8fe73f07aa810a159bfd8120b0e83750c483",
   "frontend": "docker.io/docker/dockerfile@sha256:5ced2b5924f16646d161345ccad27201d92ad077c3037ad9eff7b630528fbf12",
   "base_notices": [
     "/usr/share/doc/base-files/copyright",
@@ -23,17 +23,17 @@
   "payloads": {},
   "registry_provenance": {
     "base": {
-      "reference": "docker.io/library/ubuntu@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a",
+      "reference": "docker.io/library/ubuntu@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a",
       "version": "24.04",
-      "index_sha256": "9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289",
-      "native_manifest_sha256": "sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a",
+      "index_sha256": "541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+      "native_manifest_sha256": "sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a",
       "provenance": "Primary Docker Hub registry index/native manifest over HTTPS; registry content digest, not detached signature acceptance."
     },
     "buildkit": {
-      "reference": "docker.io/moby/buildkit@sha256:7583a0667093d941826bcd1d2878d6a360dfd08a82c93e6d6a6f6cce78801e12",
-      "version": "v0.35.1",
-      "index_sha256": "baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c",
-      "native_manifest_sha256": "sha256:7583a0667093d941826bcd1d2878d6a360dfd08a82c93e6d6a6f6cce78801e12",
+      "reference": "docker.io/moby/buildkit@sha256:8733a13224e377fe2559853a728b8fe73f07aa810a159bfd8120b0e83750c483",
+      "version": "v0.35.2",
+      "index_sha256": "806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c",
+      "native_manifest_sha256": "sha256:8733a13224e377fe2559853a728b8fe73f07aa810a159bfd8120b0e83750c483",
       "provenance": "Primary Docker Hub registry index/native manifest over HTTPS; registry content digest, not detached signature acceptance."
     },
     "frontend": {

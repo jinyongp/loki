@@ -3,28 +3,28 @@
   "owner": "trust-store",
   "packages": [
     {
-      "archive": "gcc-14-base_14.2.0-4ubuntu2~24.04.1_arm64.deb",
-      "bytes": 50984,
+      "archive": "gcc-14-base_14.2.0-4ubuntu2~24.04.2_arm64.deb",
+      "bytes": 51162,
       "name": "gcc-14-base",
-      "sha256": "bddbe21061fdc73a23e7de79ece91693bf61aa22d634d1c69c5048385c114968",
-      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-14/gcc-14-base_14.2.0-4ubuntu2%7e24.04.1_arm64.deb",
-      "version": "14.2.0-4ubuntu2~24.04.1"
+      "sha256": "dc4d9e2f176ecaf3ee801ba3e34a8ebb8b2e0e832c4157cb8fdc970243b588aa",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-14/gcc-14-base_14.2.0-4ubuntu2%7e24.04.2_arm64.deb",
+      "version": "14.2.0-4ubuntu2~24.04.2"
     },
     {
-      "archive": "libc6_2.39-0ubuntu8.12_arm64.deb",
-      "bytes": 2774244,
+      "archive": "libc6_2.39-0ubuntu8.14_arm64.deb",
+      "bytes": 2781230,
       "name": "libc6",
-      "sha256": "2578bc27d4e077f5e93c283d2502bc693c516d9590a20a27840b548a4d436820",
-      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/glibc/libc6_2.39-0ubuntu8.12_arm64.deb",
-      "version": "2.39-0ubuntu8.12"
+      "sha256": "c19b04f568eb86e020b2f5e6726e4c6a28409855fbc0eacd9bdaa9e43be92c2c",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/glibc/libc6_2.39-0ubuntu8.14_arm64.deb",
+      "version": "2.39-0ubuntu8.14"
     },
     {
-      "archive": "libgcc-s1_14.2.0-4ubuntu2~24.04.1_arm64.deb",
-      "bytes": 61884,
+      "archive": "libgcc-s1_14.2.0-4ubuntu2~24.04.2_arm64.deb",
+      "bytes": 61874,
       "name": "libgcc-s1",
-      "sha256": "5b191f79ad985a9a653dbba45214619f729f9178a9bdf92f7c68db06c50d070b",
-      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2%7e24.04.1_arm64.deb",
-      "version": "14.2.0-4ubuntu2~24.04.1"
+      "sha256": "4523d90c86019f5c8c2306694e9406af7e52c77b4ec49712e6a289206bbfd26f",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2%7e24.04.2_arm64.deb",
+      "version": "14.2.0-4ubuntu2~24.04.2"
     },
     {
       "archive": "mawk_1.3.4.20240123-1build1_arm64.deb",
@@ -59,28 +59,28 @@
       "version": "1.5.86ubuntu1"
     },
     {
-      "archive": "libssl3t64_3.0.13-0ubuntu3.16_arm64.deb",
-      "bytes": 1837684,
+      "archive": "libssl3t64_3.0.13-0ubuntu3.18_arm64.deb",
+      "bytes": 1838100,
       "name": "libssl3t64",
-      "sha256": "8b2dff5ee02f3e1eaaf8106ff372c5ba61b88ee57b7658e163a2de0b90b4956e",
-      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.16_arm64.deb",
-      "version": "3.0.13-0ubuntu3.16"
+      "sha256": "c32cf1b23fd72bce119ddd73f742cbc988fab9cb72d183b6838f53e022eb0e61",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.18_arm64.deb",
+      "version": "3.0.13-0ubuntu3.18"
     },
     {
-      "archive": "openssl_3.0.13-0ubuntu3.16_arm64.deb",
-      "bytes": 985334,
+      "archive": "openssl_3.0.13-0ubuntu3.18_arm64.deb",
+      "bytes": 984200,
       "name": "openssl",
-      "sha256": "07fa666e2dfe758e5c4e19ccc695a19e8a56fb512fa55bd7de89219a1e65d372",
-      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/o/openssl/openssl_3.0.13-0ubuntu3.16_arm64.deb",
-      "version": "3.0.13-0ubuntu3.16"
+      "sha256": "13b2fc0a23be567e53e2012707c7aa8bd8d8ef187ba22470b5e1b546c877b80f",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/o/openssl/openssl_3.0.13-0ubuntu3.18_arm64.deb",
+      "version": "3.0.13-0ubuntu3.18"
     },
     {
-      "archive": "ca-certificates_20260816ubuntu0.24.04.2_all.deb",
-      "bytes": 140064,
+      "archive": "ca-certificates_20261130ubuntu0.24.04.1_all.deb",
+      "bytes": 131432,
       "name": "ca-certificates",
-      "sha256": "f9fbacd417b515450b831032cc39d18059e9874e67525679a43c16071dabf9a0",
-      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.24.04.2_all.deb",
-      "version": "20260816ubuntu0.24.04.2"
+      "sha256": "6feae1120bdccd6ed2c8895b965f83868e6d9bbe02ea95a37c1546ac86608364",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.24.04.1_all.deb",
+      "version": "20261130ubuntu0.24.04.1"
     }
   ],
   "requested_packages": [
@@ -93,12 +93,12 @@
       {
         "bytes": 126127,
         "name": "ports.ubuntu.com_ubuntu-ports_dists_noble-security_InRelease",
-        "sha256": "93c9d1d7a1898aafb79c5729e4805f857c194dcc939eb913ea76684d2f6230de"
+        "sha256": "a25b6ce52452f729025a06045ecbe9a1641c966f8e0797ea9c0b8ae92e077790"
       },
       {
         "bytes": 126125,
         "name": "ports.ubuntu.com_ubuntu-ports_dists_noble-updates_InRelease",
-        "sha256": "42f3c1180ad0e1c0cb8ccfa2edfdb6eb631a2d3680cc5015ee0b93d6b68dbad1"
+        "sha256": "94e614dbf7974b1e9826957011eddf84570f4dad681b1182dbaa4c3b31345d1f"
       },
       {
         "bytes": 255850,

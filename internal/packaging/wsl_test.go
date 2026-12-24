@@ -21,11 +21,11 @@ func TestWSLApplianceContract(t *testing.T) {
 	dockerfile := read("packaging/wsl/Dockerfile")
 	for _, required := range []string{
 		"# syntax=docker/dockerfile:1@sha256:",
-		"ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289",
+		"ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
 		"ARG SOURCE_DATE_EPOCH=0",
 		"UBUNTU_ACL_VERSION=2.3.2-1build1.1",
-		"UBUNTU_CA_CERTIFICATES_VERSION=20260816ubuntu0.24.04.2",
-		"UBUNTU_CURL_VERSION=8.5.0-2ubuntu10.16",
+		"UBUNTU_CA_CERTIFICATES_VERSION=20261130ubuntu0.24.04.1",
+		"UBUNTU_CURL_VERSION=8.5.0-2ubuntu10.17",
 		"UBUNTU_IPTABLES_VERSION=1.8.10-3ubuntu2",
 		"UBUNTU_PASSWD_VERSION=1:4.13+dfsg1-4ubuntu3.2",
 		`"acl=$UBUNTU_ACL_VERSION"`,
