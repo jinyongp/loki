@@ -17,12 +17,20 @@ type ProjectMetadata struct {
 	ConfigPath string `json:"config_path"`
 }
 
+// CommandCompose names the Compose service of a docker-mode command. Devtools
+// refuses to run such a command on the host, so readers must see the mode.
+type CommandCompose struct {
+	Service string `json:"service"`
+}
+
 type CommandSummary struct {
-	Name   string   `json:"name"`
-	Exec   []string `json:"exec"`
-	Inject bool     `json:"inject"`
-	Env    string   `json:"env"`
-	Serve  []string `json:"serve"`
+	Name    string          `json:"name"`
+	Mode    string          `json:"mode"`
+	Compose *CommandCompose `json:"compose"`
+	Exec    []string        `json:"exec"`
+	Inject  bool            `json:"inject"`
+	Env     string          `json:"env"`
+	Serve   []string        `json:"serve"`
 }
 
 type CommandCatalog struct {
@@ -58,6 +66,8 @@ type CommandRequirements struct {
 
 type CommandMetadata struct {
 	Name         string                    `json:"name"`
+	Mode         string                    `json:"mode"`
+	Compose      *CommandCompose           `json:"compose"`
 	Exec         []string                  `json:"exec"`
 	Inject       bool                      `json:"inject"`
 	Env          string                    `json:"env"`

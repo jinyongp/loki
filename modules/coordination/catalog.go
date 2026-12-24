@@ -10,16 +10,16 @@ import (
 )
 
 // ProtocolVersion describes command schemas independently of EnvelopeVersion.
-const ProtocolVersion = 26
+const ProtocolVersion = 29
 
 const (
-	reviewedDevtoolsVersion = "0.50.0"
-	reviewedDevtoolsCommit  = "237f87813c06cd86a8ae89d1f4f6526c8ff50aff"
+	reviewedDevtoolsVersion = "0.57.0"
+	reviewedDevtoolsCommit  = "b7f8f5b22af76a6804e5c687183717a4c19169f9"
 )
 
 // This reviewed consumer subset is not a captured full release catalog.
 //
-//go:embed testdata/catalog-protocol-v26.json
+//go:embed testdata/catalog-protocol-v29.json
 var embeddedCatalog []byte
 
 type Envelope struct {

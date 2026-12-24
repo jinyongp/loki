@@ -7,18 +7,18 @@
     "mode": "full"
   },
   "source": {
-    "url": "https://codeload.github.com/jinyongp/devtools/tar.gz/237f87813c06cd86a8ae89d1f4f6526c8ff50aff",
-    "commit": "237f87813c06cd86a8ae89d1f4f6526c8ff50aff",
-    "bytes": 2358483,
-    "sha256": "7fddeb94e00b585cb9eef38347f9e6363991f6bd149f27b0cbf8af13910a2f2b",
-    "root": "devtools-237f87813c06cd86a8ae89d1f4f6526c8ff50aff",
+    "url": "https://codeload.github.com/jinyongp/devtools/tar.gz/b7f8f5b22af76a6804e5c687183717a4c19169f9",
+    "commit": "b7f8f5b22af76a6804e5c687183717a4c19169f9",
+    "bytes": 2756135,
+    "sha256": "083b1a9fae3e4f7f86c0136e1bf6858060e2d43c4716046596428fc11a1357ea",
+    "root": "devtools-b7f8f5b22af76a6804e5c687183717a4c19169f9",
     "notices": [
       "LICENSE",
       "internal/notices/NOTICE.txt"
     ],
     "digest_provenance": "Maintainer measurement of exact commit archive over primary HTTPS; no detached signature claimed",
-    "archive": "devtools-237f87813c06cd86a8ae89d1f4f6526c8ff50aff.tar.gz",
-    "version": "0.50.0"
+    "archive": "devtools-b7f8f5b22af76a6804e5c687183717a4c19169f9.tar.gz",
+    "version": "0.57.0"
   },
-  "url": "https://github.com/jinyongp/loki/releases/download/v0.2.3/devtools-0.50.0-linux-amd64.tar.gz"
+  "url": "https://github.com/jinyongp/loki/releases/download/v0.2.3/devtools-0.57.0-linux-amd64.tar.gz"
 }

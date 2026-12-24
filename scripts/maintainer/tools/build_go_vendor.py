@@ -21,7 +21,7 @@ from build_manager_bundle import go_notices
 
 OWNERS = {
     "github":{"program":"gh", "version":"2.105.0", "commit":"e1219499a578b69e3437adaa31cd60614e23c802", "module":"github.com/cli/cli/v2", "source":"https://codeload.github.com/cli/cli/tar.gz/e1219499a578b69e3437adaa31cd60614e23c802", "package":"./cmd/gh", "flags":"-X github.com/cli/cli/v2/internal/build.Version=2.105.0 -X github.com/cli/cli/v2/internal/build.Date=2026-11-18"},
-    "runtime-core":{"program":"devtools", "version":"0.50.0", "commit":"237f87813c06cd86a8ae89d1f4f6526c8ff50aff", "module":"github.com/jinyongp/devtools", "source":"https://codeload.github.com/jinyongp/devtools/tar.gz/237f87813c06cd86a8ae89d1f4f6526c8ff50aff", "package":"./cmd/devtools", "flags":"-X main.version=0.50.0 -X main.commit=237f87813c06cd86a8ae89d1f4f6526c8ff50aff"},
+    "runtime-core":{"program":"devtools", "version":"0.57.0", "commit":"b7f8f5b22af76a6804e5c687183717a4c19169f9", "module":"github.com/jinyongp/devtools", "source":"https://codeload.github.com/jinyongp/devtools/tar.gz/b7f8f5b22af76a6804e5c687183717a4c19169f9", "package":"./cmd/devtools", "flags":"-X main.version=0.57.0 -X main.commit=b7f8f5b22af76a6804e5c687183717a4c19169f9"},
 }
 
 

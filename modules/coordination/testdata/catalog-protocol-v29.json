@@ -2,7 +2,7 @@
   "schema_version": 1,
   "ok": true,
   "data": {
-    "protocol_version": 26,
+    "protocol_version": 29,
     "commands": [
       {
         "name": "command inspect",
@@ -101,6 +101,21 @@
                   },
                   "type": "object"
                 },
+                "compose": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "service": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "service"
+                  ],
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
                 "env": {
                   "type": "string"
                 },
@@ -112,6 +127,12 @@
                 },
                 "inject": {
                   "type": "boolean"
+                },
+                "mode": {
+                  "enum": [
+                    "host",
+                    "docker"
+                  ]
                 },
                 "name": {
                   "type": "string"
@@ -192,6 +213,46 @@
                               "type": "string"
                             },
                             "type": "array"
+                          },
+                          "version_exact": {
+                            "type": "string"
+                          },
+                          "version_output": {
+                            "additionalProperties": false,
+                            "not": {
+                              "required": [
+                                "pattern",
+                                "json_pointer"
+                              ]
+                            },
+                            "properties": {
+                              "json_pointer": {
+                                "description": "JSON Pointer to the version string within the selected output document.",
+                                "maxLength": 4096,
+                                "minLength": 1,
+                                "type": "string",
+                                "x-maxUtf8Bytes": 4096,
+                                "x-versionFormat": "json_pointer"
+                              },
+                              "pattern": {
+                                "description": "Go regular expression whose only capture group is named version.",
+                                "maxLength": 4096,
+                                "minLength": 1,
+                                "type": "string",
+                                "x-maxUtf8Bytes": 4096,
+                                "x-versionFormat": "pattern"
+                              },
+                              "stream": {
+                                "enum": [
+                                  "stdout",
+                                  "stderr"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "stream"
+                            ],
+                            "type": "object"
                           }
                         },
                         "required": [
@@ -235,6 +296,8 @@
               },
               "required": [
                 "name",
+                "mode",
+                "compose",
                 "exec",
                 "inject",
                 "env",
@@ -558,7 +621,7 @@
                       "type": "object"
                     }
                   },
-                  "$id": "urn:devtools:config-contract:protocol-26:ObservationDiagnostic",
+                  "$id": "urn:devtools:config-contract:protocol-29:ObservationDiagnostic",
                   "$ref": "#/$defs/ObservationDiagnostic",
                   "$schema": "https://json-schema.org/draft/2020-12/schema"
                 },
@@ -735,6 +798,21 @@
               "items": {
                 "additionalProperties": false,
                 "properties": {
+                  "compose": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "service": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "service"
+                    ],
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
                   "env": {
                     "type": "string"
                   },
@@ -746,6 +824,12 @@
                   },
                   "inject": {
                     "type": "boolean"
+                  },
+                  "mode": {
+                    "enum": [
+                      "host",
+                      "docker"
+                    ]
                   },
                   "name": {
                     "type": "string"
@@ -798,6 +882,8 @@
                 },
                 "required": [
                   "name",
+                  "mode",
+                  "compose",
                   "exec",
                   "inject",
                   "env",

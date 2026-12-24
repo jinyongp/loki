@@ -55,17 +55,18 @@ func metadataClient(t *testing.T) (*Client, map[string]string) {
 		"data": map[string]any{
 			"profile": "fixture",
 			"items": []any{
-				map[string]any{"name": "web", "exec": []string{"npm", "run", "dev"}, "inject": true, "env": "local", "serve": []string{"http"}},
+				map[string]any{"name": "web", "exec": []string{"npm", "run", "dev"}, "inject": true, "env": "local", "serve": []string{"http"}, "mode": "host", "compose": nil},
+				map[string]any{"name": "api", "exec": []string{}, "inject": false, "env": "", "serve": []string{}, "mode": "docker", "compose": map[string]any{"service": "api"}},
 			},
 			"next_cursor": nil,
 			"selection":   map[string]any{},
-			"page":        map[string]any{"limit": 50, "count": 1, "has_more": false},
+			"page":        map[string]any{"limit": 50, "count": 2, "has_more": false},
 		},
 	}
 	inspect := map[string]any{
 		"schema_version": 1, "ok": true,
 		"data": map[string]any{"profile": "fixture", "item": map[string]any{
-			"name": "web", "exec": []string{"npm", "run", "dev"}, "inject": true, "env": "local", "serve": []string{"http"},
+			"name": "web", "exec": []string{"npm", "run", "dev"}, "inject": true, "env": "local", "serve": []string{"http"}, "mode": "host", "compose": nil,
 			"bind": map[string]any{"API_PORT": map[string]any{"port": "http", "profile": "", "instance": "", "template": "http://127.0.0.1:PORT"}},
 			"requirements": map[string]any{
 				"tools": map[string]any{"node": map[string]any{"executable": "node", "version": ">=22", "version_args": []string{"--version"}}},
@@ -86,7 +87,7 @@ func metadataClient(t *testing.T) (*Client, map[string]string) {
 	script := filepath.Join(dir, "devtools")
 	body := "#!/bin/sh\n" +
 		"test \"$1 $2\" = \"--format json\" || exit 2\nshift 2\n" +
-		"if [ \"$1\" = version ]; then printf '%s\\n' '{\"schema_version\":1,\"ok\":true,\"data\":{\"version\":\"0.17.0\",\"commit\":\"test\",\"protocol_version\":26}}'; exit 0; fi\n" +
+		"if [ \"$1\" = version ]; then printf '%s\\n' '{\"schema_version\":1,\"ok\":true,\"data\":{\"version\":\"0.17.0\",\"commit\":\"test\",\"protocol_version\":29}}'; exit 0; fi\n" +
 		"if [ \"$1 $2\" = \"schema --all\" ]; then cat \"" + files["catalog"] + "\"; exit 0; fi\n" +
 		"printf '%s\\n' \"$@\" > \"" + files["log"] + "\"\n" +
 		"case \"$1 $2\" in\n" +
@@ -130,15 +131,18 @@ func TestMetadataReaderReturnsSanitizedProjectAndCommandDefinitions(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if catalog.Profile != "fixture" || len(catalog.Items) != 1 || catalog.Items[0].Name != "web" || catalog.Items[0].Exec[0] != "npm" {
+	if catalog.Profile != "fixture" || len(catalog.Items) != 2 || catalog.Items[0].Name != "web" || catalog.Items[0].Exec[0] != "npm" || catalog.Items[0].Mode != "host" || catalog.Items[0].Compose != nil {
 		t.Fatalf("catalog = %#v", catalog)
+	}
+	if api := catalog.Items[1]; api.Mode != "docker" || api.Compose == nil || api.Compose.Service != "api" {
+		t.Fatalf("docker-mode command = %#v", api)
 	}
 
 	detail, err := client.InspectCommand(t.Context(), ".", "web")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if detail.Profile != "fixture" || detail.Item.Name != "web" || detail.Item.Ready == nil || detail.Item.Ready.Timeout != "30s" {
+	if detail.Profile != "fixture" || detail.Item.Name != "web" || detail.Item.Mode != "host" || detail.Item.Ready == nil || detail.Item.Ready.Timeout != "30s" {
 		t.Fatalf("detail = %#v", detail)
 	}
 	if got := detail.Item.Requirements.Secs; len(got) != 1 || got[0] != "API_TOKEN" {

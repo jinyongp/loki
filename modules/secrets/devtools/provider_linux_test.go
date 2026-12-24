@@ -16,11 +16,11 @@ func TestProviderRequiresReviewedIdentityAndJSON(t *testing.T) {
 		protocol              int
 		accepted              bool
 	}{
-		{"reviewed", "0.50.0", "237f87813c06cd86a8ae89d1f4f6526c8ff50aff", 26, true},
+		{"reviewed", "0.57.0", "b7f8f5b22af76a6804e5c687183717a4c19169f9", 29, true},
 		{"previous", "0.37.0", "f8c22ac3674a14c8d57ed919e866fc104d6d7b5f", 19, false},
-		{"wrong-commit", "0.50.0", "unknown", 26, false},
-		{"wrong-version", "0.36.3", "237f87813c06cd86a8ae89d1f4f6526c8ff50aff", 26, false},
-		{"wrong-protocol", "0.50.0", "237f87813c06cd86a8ae89d1f4f6526c8ff50aff", 19, false},
+		{"wrong-commit", "0.57.0", "unknown", 29, false},
+		{"wrong-version", "0.36.3", "b7f8f5b22af76a6804e5c687183717a4c19169f9", 29, false},
+		{"wrong-protocol", "0.57.0", "b7f8f5b22af76a6804e5c687183717a4c19169f9", 19, false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			dir := t.TempDir()
