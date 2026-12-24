@@ -7,17 +7,17 @@
     "mode": "full"
   },
   "source": {
-    "url": "https://codeload.github.com/cli/cli/tar.gz/e1219499a578b69e3437adaa31cd60614e23c802",
-    "commit": "e1219499a578b69e3437adaa31cd60614e23c802",
-    "bytes": 15824046,
-    "sha256": "09bc3a29ab105e5cd36589550550ab6246711002b8f53a7237ce316e3482315c",
-    "root": "cli-e1219499a578b69e3437adaa31cd60614e23c802",
+    "url": "https://codeload.github.com/cli/cli/tar.gz/2f28d66fec4786d7e0fe6e549407932b73435b81",
+    "commit": "2f28d66fec4786d7e0fe6e549407932b73435b81",
+    "bytes": 15912100,
+    "sha256": "9acde209b1dbde4d69fd249c58443906e02f45ac116a405ba61ff53e43774433",
+    "root": "cli-2f28d66fec4786d7e0fe6e549407932b73435b81",
     "notices": [
       "LICENSE"
     ],
     "digest_provenance": "Maintainer measurement of exact commit archive over primary HTTPS; no detached signature claimed",
-    "archive": "gh-e1219499a578b69e3437adaa31cd60614e23c802.tar.gz",
-    "version": "2.105.0"
+    "archive": "gh-2f28d66fec4786d7e0fe6e549407932b73435b81.tar.gz",
+    "version": "2.108.0"
   },
-  "url": "https://github.com/jinyongp/loki/releases/download/v0.2.1/gh-2.105.0-linux-arm64.tar.gz"
+  "url": "https://github.com/jinyongp/loki/releases/download/v0.2.1/gh-2.108.0-linux-arm64.tar.gz"
 }

@@ -20,7 +20,7 @@ from build_browser_bundle import contained, digest, relative, unpack
 from build_manager_bundle import go_notices
 
 OWNERS = {
-    "github":{"program":"gh", "version":"2.105.0", "commit":"e1219499a578b69e3437adaa31cd60614e23c802", "module":"github.com/cli/cli/v2", "source":"https://codeload.github.com/cli/cli/tar.gz/e1219499a578b69e3437adaa31cd60614e23c802", "package":"./cmd/gh", "flags":"-X github.com/cli/cli/v2/internal/build.Version=2.105.0 -X github.com/cli/cli/v2/internal/build.Date=2026-11-18"},
+    "github":{"program":"gh", "version":"2.108.0", "commit":"2f28d66fec4786d7e0fe6e549407932b73435b81", "module":"github.com/cli/cli/v2", "source":"https://codeload.github.com/cli/cli/tar.gz/2f28d66fec4786d7e0fe6e549407932b73435b81", "package":"./cmd/gh", "flags":"-X github.com/cli/cli/v2/internal/build.Version=2.108.0 -X github.com/cli/cli/v2/internal/build.Date=2026-12-16"},
     "runtime-core":{"program":"devtools", "version":"0.57.0", "commit":"b7f8f5b22af76a6804e5c687183717a4c19169f9", "module":"github.com/jinyongp/devtools", "source":"https://codeload.github.com/jinyongp/devtools/tar.gz/b7f8f5b22af76a6804e5c687183717a4c19169f9", "package":"./cmd/devtools", "flags":"-X main.version=0.57.0 -X main.commit=b7f8f5b22af76a6804e5c687183717a4c19169f9"},
 }
 

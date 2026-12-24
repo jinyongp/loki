@@ -88,7 +88,7 @@ printf '%s\n' \
   "arch=$arch" \
   "devtools=0.57.0" \
   "ripgrep=16.0.0" \
-  "gh=2.105.0" \
+  "gh=2.108.0" \
   >"$tmp/output/VERSIONS-$arch"
 
 mv "$tmp/output" "$output"

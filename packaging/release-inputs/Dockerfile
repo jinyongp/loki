@@ -5,9 +5,9 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG DEVTOOLS_VERSION=0.57.0
 ARG DEVTOOLS_COMMIT=b7f8f5b22af76a6804e5c687183717a4c19169f9
-ARG GH_VERSION=2.105.0
-ARG GH_COMMIT=e1219499a578b69e3437adaa31cd60614e23c802
-ARG GH_DATE=2026-11-18
+ARG GH_VERSION=2.108.0
+ARG GH_COMMIT=2f28d66fec4786d7e0fe6e549407932b73435b81
+ARG GH_DATE=2026-12-16
 
 RUN git clone --depth 1 --branch "v$DEVTOOLS_VERSION" https://github.com/jinyongp/devtools.git /src/devtools \
  && test "$(git -C /src/devtools rev-parse HEAD)" = "$DEVTOOLS_COMMIT"
@@ -25,7 +25,7 @@ RUN cd /src/gh \
     go build -trimpath -buildvcs=false \
       -ldflags "-s -w -X github.com/cli/cli/v2/internal/build.Version=$GH_VERSION -X github.com/cli/cli/v2/internal/build.Date=$GH_DATE" \
       -o /out/gh ./cmd/gh \
- && /out/gh version | grep -q '^gh version 2\.105\.0 '
+ && /out/gh version | grep -q '^gh version 2\.108\.0 '
 
 FROM --platform=$TARGETPLATFORM rust:1.100.0-alpine3.24@sha256:8d0e82abfdf9a38071e07cabc5afba4ddbe077631a80e4e742a760c38beadc33 AS ripgrep
 ARG RIPGREP_VERSION=16.0.0

@@ -23,7 +23,7 @@ func TestRepositoryManifest(t *testing.T) {
 		artifacts[artifact.Name] = artifact
 	}
 	for name, version := range map[string]string{
-		"gh":   "2.105.0",
+		"gh":   "2.108.0",
 		"go":   "1.27.4",
 		"node": "26.13.1",
 		"pnpm": "12.21.0",
