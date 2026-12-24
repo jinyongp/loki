@@ -15,6 +15,7 @@ import (
 
 	"filippo.io/age"
 	"golang.org/x/sys/unix"
+	"loki/internal/control/appvalues"
 	"loki/internal/platform/safeio"
 	"loki/internal/state"
 )
@@ -44,10 +45,9 @@ type migrationBackupManifest struct {
 
 func (p MigrationBackupProof) valid() bool {
 	hash, err := hex.DecodeString(p.CipherSHA256)
-	r, recipientErr := age.ParseX25519Recipient(p.Recipient)
 	return p.Version == 1 && requestIDPattern.MatchString(p.Operation) && p.Revision > 0 &&
 		err == nil && len(hash) == sha256.Size && p.CipherSHA256 == hex.EncodeToString(hash) &&
-		recipientErr == nil && r.String() == p.Recipient && p.Bytes > 0 && p.Bytes <= migrationArchiveLimit
+		appvalues.RecordedRecipient(p.Recipient) && p.Bytes > 0 && p.Bytes <= migrationArchiveLimit
 }
 
 func migrationPrivateRead(path string, limit int64) ([]byte, error) {
@@ -104,14 +104,14 @@ func verifyMigrationCipher(body []byte, proof MigrationBackupProof) error {
 }
 
 // BackupApplicationMigration archives the unchanged original key and encrypted
-// source INSIDE age encryption to an operator's X25519 recipient. It requires the
+// source INSIDE age encryption to an operator's post-quantum recipient. It requires the
 // durable pending source fence and keeps its source writer lock until publication.
+// A recorded X25519 operation can only acknowledge its already published archive.
 // persist must durably save the ciphertext proof in the original host operation.
 // On an uncertain response pass that saved proof; no existing archive is replaced.
 func (c Controller) BackupApplicationMigration(ctx context.Context, revision uint64, operation, recipient, path string, previous *MigrationBackupProof, persist func(MigrationBackupProof) error) (MigrationBackupProof, error) {
 	var proof MigrationBackupProof
-	r, err := age.ParseX25519Recipient(recipient)
-	if err != nil || r.String() != recipient || revision == 0 || !requestIDPattern.MatchString(operation) || persist == nil {
+	if !appvalues.RecordedRecipient(recipient) || revision == 0 || !requestIDPattern.MatchString(operation) || persist == nil {
 		return proof, errMigrationBackup
 	}
 	if err := migrationPrivateDestination(path); err != nil {
@@ -148,6 +148,10 @@ func (c Controller) BackupApplicationMigration(ctx context.Context, revision uin
 			return directory.Sync()
 		} else if !errors.Is(err, os.ErrNotExist) {
 			return errMigrationBackup
+		}
+		r, err := appvalues.PostQuantumRecipient(recipient)
+		if err != nil {
+			return err
 		}
 		key, err := migrationPrivateRead(filepath.Join(source, "master.key"), 32)
 		if err != nil || len(key) != 32 {
@@ -234,8 +238,20 @@ func publishMigrationCipher(path string, ciphertext []byte) error {
 // RestoreMigrationSource authenticates an entire archive before publishing a NEW
 // private source directory. This is an offline source recovery primitive, never
 // an application authority/coordination restore or an automatic selector change.
-func RestoreMigrationSource(ctx context.Context, archive, destination string, identity *age.X25519Identity, proof MigrationBackupProof) error {
-	if identity == nil || !proof.valid() || identity.Recipient().String() != proof.Recipient {
+// Archives recorded for X25519 recipients by earlier releases remain restorable.
+func RestoreMigrationSource(ctx context.Context, archive, destination string, identity age.Identity, proof MigrationBackupProof) error {
+	var recipient string
+	switch identity := identity.(type) {
+	case *age.HybridIdentity:
+		if identity != nil {
+			recipient = identity.Recipient().String()
+		}
+	case *age.X25519Identity:
+		if identity != nil {
+			recipient = identity.Recipient().String()
+		}
+	}
+	if recipient == "" || !proof.valid() || recipient != proof.Recipient {
 		return errMigrationBackup
 	}
 	if err := migrationPrivateDestination(destination); err != nil {

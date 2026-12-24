@@ -90,7 +90,7 @@ func fullMigrationIntentFixture(t *testing.T, store Store) lifecycle.SecretMigra
 	if err != nil {
 		t.Fatal(err)
 	}
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

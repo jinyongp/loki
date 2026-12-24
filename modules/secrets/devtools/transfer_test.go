@@ -68,7 +68,7 @@ func TestRealApplicationOnlyEncryptedProfileTransfer(t *testing.T) {
 	if _, err := source.Bundle(ctx, app, "execution", revision(source, "common"), "123e4567-e89b-42d3-a456-426614174446", []string{"TOKEN", "API_URL", "EMPTY"}); err != nil {
 		t.Fatal(err)
 	}
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,6 +79,16 @@ func TestRealApplicationOnlyEncryptedProfileTransfer(t *testing.T) {
 	archive, identity := filepath.Join(private, "app.age"), filepath.Join(private, "identity.txt")
 	if err := os.WriteFile(identity, []byte(id.String()+"\n"), 0600); err != nil {
 		t.Fatal(err)
+	}
+	legacy, err := age.GenerateX25519Identity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := source.ExportApplication(ctx, app, legacy.Recipient().String(), archive); err == nil {
+		t.Fatal("exported application values to a pre-quantum recipient")
+	}
+	if _, err := os.Lstat(archive); !os.IsNotExist(err) {
+		t.Fatal("rejected export left an archive", err)
 	}
 	if err := source.ExportApplication(ctx, app, id.Recipient().String(), archive); err != nil {
 		t.Fatal("export", err)

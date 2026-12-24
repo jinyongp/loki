@@ -10,13 +10,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
-	"filippo.io/age"
 	"golang.org/x/sys/unix"
 	"loki/internal/control/appvalues"
 	controlpolicy "loki/internal/control/policy"
@@ -48,33 +48,48 @@ func (b *Backend) applicationAdministrator(ctx context.Context, state runtimeSta
 	return private.RunPrivate(ctx, nil, input, args...)
 }
 
-func (b *Backend) applicationBackupRecipient() (string, error) {
+var errApplicationBackupRecipient = fmt.Errorf("%w; run loki host backup --application-backup-recipient first: %w", lifecycle.ErrApplicationBackup, appvalues.ErrPostQuantumRecipient)
+
+func (b *Backend) configuredApplicationBackupRecipient() (string, error) {
 	var configuration struct {
 		Recipient string `json:"recipient"`
 	}
-	if err := readPrivateJSON(filepath.Join(b.root, "application-backup.json"), &configuration); err != nil {
+	if err := readPrivateJSON(filepath.Join(b.root, "application-backup.json"), &configuration); err != nil || !appvalues.RecordedRecipient(configuration.Recipient) {
 		return "", lifecycle.ErrApplicationBackup
 	}
-	r, err := age.ParseX25519Recipient(configuration.Recipient)
-	if err != nil || r.String() != configuration.Recipient {
-		return "", lifecycle.ErrApplicationBackup
-	}
-	return r.String(), nil
+	return configuration.Recipient, nil
 }
 
-func (b *Backend) publishApplicationBackupRecipient(recipient string, replace bool) error {
-	r, err := age.ParseX25519Recipient(recipient)
-	if err != nil || r.String() != recipient {
-		return lifecycle.ErrApplicationBackup
+// applicationBackupRecipient returns only a recipient usable for a new backup.
+func (b *Backend) applicationBackupRecipient() (string, error) {
+	recipient, err := b.configuredApplicationBackupRecipient()
+	if err != nil {
+		return "", errApplicationBackupRecipient
 	}
+	if _, err := appvalues.PostQuantumRecipient(recipient); err != nil {
+		return "", errApplicationBackupRecipient
+	}
+	return recipient, nil
+}
+
+// publishApplicationBackupRecipient keeps an existing choice unless the operator
+// replaces it. Recovery never promotes a recorded X25519 recipient into the
+// configuration of future backups.
+func (b *Backend) publishApplicationBackupRecipient(recipient string, replace bool) error {
 	path := filepath.Join(b.root, "application-backup.json")
 	if !replace {
 		if _, err := os.Lstat(path); err == nil {
-			_, err = b.applicationBackupRecipient()
+			_, err = b.configuredApplicationBackupRecipient()
 			return err
 		} else if !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
+	}
+	if _, err := appvalues.PostQuantumRecipient(recipient); err != nil {
+		if !replace && appvalues.RecordedRecipient(recipient) {
+			return nil
+		}
+		return err
 	}
 	body, _ := json.Marshal(struct {
 		Recipient string `json:"recipient"`

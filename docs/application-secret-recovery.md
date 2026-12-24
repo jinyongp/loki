@@ -66,6 +66,32 @@ hard link가 없어야 한다. passphrase와 identity 내용을 argv에 넣지 �
 `--interrupt-active-jobs`를 지정한다. 이 선택은 계획에 고정된다.
 복원은 외부 시스템에서 이미 일어난 효과를 취소하지 않는다.
 
+## 양자내성 복구 키
+
+새 source archive와 앱 백업은 age의 양자내성 recipient(`age1pq1...`)로만
+암호화한다. identity는 관리자가 직접 만들어 보관한다.
+
+```sh
+umask 077
+age-keygen -pq -o "$STATE/operator-age-identity"
+RECIPIENT=$(age-keygen -y "$STATE/operator-age-identity")
+```
+
+`-pq`에는 age 1.3.0 이상이 필요하다. X25519 recipient(`age1...`)로는 새
+이관이나 백업을 시작할 수 없다. 0.2.23 이하에서 X25519로 만든 백업과
+기록은 계속 읽고, 원래 identity로 복원할 수 있다.
+
+0.2.23 이하에서 X25519 recipient를 설정한 host는 업그레이드한 뒤 첫 백업에서
+`loki host backup --application-backup-recipient "$RECIPIENT"`로 새
+recipient를 지정한다. 지정하기 전에는 앱 백업이 필요한 lifecycle 작업이
+거절된다. source archive를 만들기 전에 멈춘 X25519 이관은
+`rollback --approve`로 취소하고 새 recipient로 다시 prepare한다.
+
+0.2.23 이하의 CLI는 양자내성 recipient가 적힌 host 기록을 읽지 못하고,
+그 버전의 이미지는 양자내성 백업을 만들지 못한다. 앱 값을 쓰는 host에서는
+되돌리는 작업도 먼저 현재 상태를 새 recipient로 백업하므로, 업그레이드한
+뒤에는 0.2.23 이하로 되돌리지 않는다.
+
 ## 원본을 보존하는 이관
 
 `loki host secret-migration`은 관리형 full 설치의 `--manager-root`,
@@ -73,7 +99,7 @@ hard link가 없어야 한다. passphrase와 identity 내용을 argv에 넣지 �
 `loki host secret-migration native`는 native 설치의 원래 owner를 사용한다.
 각 모드의 `prepare --help`로 경로와 입력을 확인한다.
 
-prepare에는 명시적 mapping/resources 문서, X25519 공개 recipient,
+prepare에는 명시적 mapping/resources 문서, 양자내성 공개 recipient,
 아직 사용하지 않은 private source-backup 경로가 필요하다. 공개 변수로
 분류하거나 이름을 변경하려면 mapping에 직접 지정한다. platform credential
 프로필은 앱으로 가져오지 않는다. 잘못된 이름·충돌·크기 초과·source revision

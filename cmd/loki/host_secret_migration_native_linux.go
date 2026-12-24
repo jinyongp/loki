@@ -80,7 +80,7 @@ func runHostNativeSecretMigration(args []string, stdout, stderr io.Writer) int {
 	flags.SetOutput(stderr)
 	mapping := flags.String("mapping", "", "protected public mappings/resources JSON; prepare only")
 	plan := flags.String("plan", "", "exact prepared native intent; apply only")
-	recipient := flags.String("recipient", "", "operator X25519 public recipient; prepare only")
+	recipient := flags.String("recipient", "", "operator post-quantum age recipient (age1pq1...); prepare only")
 	backup := flags.String("backup", "", "unused private encrypted source archive; prepare only")
 	interrupt := flags.Bool("interrupt-active-jobs", false, "freeze the explicit interruption choice; prepare only")
 	approve := flags.Bool("approve", false, "approve the exact prepared plan or original pre-cutover rollback")
@@ -195,6 +195,10 @@ func runHostNativeSecretMigration(args []string, stdout, stderr io.Writer) int {
 		if err == nil && (!found || record.SecretMigration == nil || record.SecretMigration.Intent.Mode != "native") {
 			err = errNativeMigration
 		}
+	}
+	if errors.Is(err, appvalues.ErrPostQuantumRecipient) {
+		fmt.Fprintln(stderr, err)
+		return 1
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, errNativeMigration)

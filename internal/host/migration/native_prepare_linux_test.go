@@ -124,7 +124,7 @@ func TestNativeMigrationPreparationPreservesSourceAndSelection(t *testing.T) {
 	}
 	resource := controlpolicy.ApplicationResource{ID: "123e4567-e89b-42d3-a456-426614174591", Alias: "web", Repository: "owner/repo", Network: "none", Environments: []string{"common"}, Keys: map[string]string{"TOKEN": "secret"}, Principals: []controlpolicy.ApplicationGrant{{Principal: "agent", Metadata: true, Execute: true}}}
 	application.Resources = []controlpolicy.ApplicationResource{resource}
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

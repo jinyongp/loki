@@ -330,7 +330,7 @@ func parseHostMaintenanceOptions(action string, args []string, stderr io.Writer)
 	stateRoot := flags.String("state-root", "", "host lifecycle state root")
 	launcherLayout := flags.String("launcher-layout", "", "launcher service layout")
 	interrupt := flags.Bool("interrupt-active-jobs", false, "explicitly approve interrupting active jobs")
-	applicationRecipient := flags.String("application-backup-recipient", "", "operator X25519 public recipient for logical application backups")
+	applicationRecipient := flags.String("application-backup-recipient", "", "operator post-quantum age recipient (age1pq1...) for logical application backups")
 	if err := flags.Parse(args); err != nil {
 		return hostMaintenanceOptions{}, err
 	}

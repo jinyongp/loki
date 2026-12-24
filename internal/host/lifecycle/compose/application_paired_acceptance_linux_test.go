@@ -52,7 +52,7 @@ func setFixtureApplicationSecret(t *testing.T, ctx context.Context, b *Backend, 
 	}
 }
 
-func verifyRealComposePairedApplicationRestore(t *testing.T, ctx context.Context, b *Backend, binary string, backup lifecycle.BackupRecord, identity *age.X25519Identity, passphrase []byte) {
+func verifyRealComposePairedApplicationRestore(t *testing.T, ctx context.Context, b *Backend, binary string, backup lifecycle.BackupRecord, identity *age.HybridIdentity, passphrase []byte) {
 	t.Helper()
 	second := os.Getenv("LOKI_TEST_PAIRED_NATIVE_SECRET_IMAGE")
 	probe := os.Getenv("LOKI_TEST_PRIVATE_VALUE_PROBE")

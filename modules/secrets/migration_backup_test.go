@@ -1,11 +1,13 @@
 package secret
 
 import (
+	"archive/tar"
 	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,6 +15,7 @@ import (
 	"testing"
 
 	"filippo.io/age"
+	"loki/internal/control/appvalues"
 	"loki/internal/state"
 )
 
@@ -58,7 +61,7 @@ func TestMigrationCipherPublicationHasOneWinnerAndOneDurableName(t *testing.T) {
 	}
 }
 
-func migrationBackupFixture(t *testing.T) (Controller, uint64, string, *age.X25519Identity, string) {
+func migrationBackupFixture(t *testing.T) (Controller, uint64, string, *age.HybridIdentity, string) {
 	t.Helper()
 	c := managedAccessFixture(t, true)
 	if _, err := c.SetSecret(t.Context(), "web", "TOKEN", "backup-secret-canary\nline two", false); err != nil {
@@ -72,7 +75,7 @@ func migrationBackupFixture(t *testing.T) (Controller, uint64, string, *age.X255
 	if err := c.BeginApplicationMigration(t.Context(), snapshot.Revision, op); err != nil {
 		t.Fatal(err)
 	}
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,6 +141,66 @@ func TestApplicationMigrationEncryptedBackupAndOfflineSourceRecovery(t *testing.
 	}
 }
 
+// Archives published for X25519 recipients by releases through 0.2.23 stay
+// acknowledgeable and restorable, but no new ciphertext may use that recipient.
+func TestApplicationMigrationRecordedX25519ArchiveIsReadOnly(t *testing.T) {
+	c, revision, op, _, path := migrationBackupFixture(t)
+	legacy, err := age.GenerateX25519Identity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	recipient := legacy.Recipient().String()
+	refuse := func(MigrationBackupProof) error { t.Fatal("checkpointed a new pre-quantum archive"); return nil }
+	if _, err := c.BackupApplicationMigration(t.Context(), revision, op, recipient, path, nil, refuse); !errors.Is(err, appvalues.ErrPostQuantumRecipient) {
+		t.Fatal("new pre-quantum encryption error", err)
+	}
+	if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("rejected backup published an archive", err)
+	}
+
+	key, err := os.ReadFile(filepath.Join(c.StateDirectory, "master.key"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := os.ReadFile(filepath.Join(c.StateDirectory, "store.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var archive bytes.Buffer
+	encrypted, err := age.Encrypt(&archive, legacy.Recipient())
+	if err != nil {
+		t.Fatal(err)
+	}
+	tw := tar.NewWriter(encrypted)
+	manifest := fmt.Sprintf(`{"version":1,"operation":%q,"source_revision":%d}`, op, revision)
+	for _, entry := range []struct {
+		name string
+		body []byte
+	}{{"manifest.json", []byte(manifest)}, {"master.key", key}, {"store.json", store}} {
+		if err := tw.WriteHeader(&tar.Header{Name: entry.name, Mode: 0600, Size: int64(len(entry.body)), Typeflag: tar.TypeReg}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tw.Write(entry.body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := errors.Join(tw.Close(), encrypted.Close(), os.WriteFile(path, archive.Bytes(), 0600)); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(archive.Bytes())
+	proof := MigrationBackupProof{Version: 1, Operation: op, Revision: revision, Recipient: recipient, CipherSHA256: hex.EncodeToString(sum[:]), Bytes: int64(archive.Len())}
+	if replayed, err := c.BackupApplicationMigration(t.Context(), revision, op, recipient, path, &proof, refuse); err != nil || replayed != proof {
+		t.Fatal("recorded archive lost its original acknowledgement", err)
+	}
+	destination := filepath.Join(filepath.Dir(path), "recovered-source")
+	if err := RestoreMigrationSource(t.Context(), path, destination, legacy, proof); err != nil {
+		t.Fatal("recorded archive is no longer restorable", err)
+	}
+	if restored, err := os.ReadFile(filepath.Join(destination, "store.json")); err != nil || !bytes.Equal(restored, store) {
+		t.Fatal("recorded archive changed its source", err)
+	}
+}
+
 func TestApplicationMigrationBackupPublicationAndRecoveryFailures(t *testing.T) {
 	c, revision, op, id, path := migrationBackupFixture(t)
 	errCheckpoint := errors.New("synthetic canonical host journal failure")
@@ -163,7 +226,7 @@ func TestApplicationMigrationBackupPublicationAndRecoveryFailures(t *testing.T) 
 	if _, err := c.BackupApplicationMigration(t.Context(), revision, op, id.Recipient().String(), path, nil, persist); err != nil {
 		t.Fatal(err)
 	}
-	wrong, err := age.GenerateX25519Identity()
+	wrong, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

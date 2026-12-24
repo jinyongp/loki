@@ -15,7 +15,7 @@ import (
 
 func migrationIntentFixture(t *testing.T, root string) SecretMigrationIntent {
 	t.Helper()
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

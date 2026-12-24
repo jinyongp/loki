@@ -357,7 +357,7 @@ func TestRealApplicationRoleSockets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	recoveryIdentity, err := age.GenerateX25519Identity()
+	recoveryIdentity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

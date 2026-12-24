@@ -10,8 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"filippo.io/age"
-
 	"loki/internal/control/appvalues"
 	controlpolicy "loki/internal/control/policy"
 	hostapplication "loki/internal/host/application"
@@ -37,8 +35,10 @@ func PrepareNative(ctx context.Context, options NativePrepareOptions) (lifecycle
 	if os.Geteuid() != 0 || options.Application.MigrationOperation != "" || options.Application.InitialMaintenanceOperation != "" {
 		return intent, ErrSourceSession
 	}
-	recipient, err := age.ParseX25519Recipient(options.Recipient)
-	if err != nil || recipient.String() != options.Recipient || !filepath.IsAbs(options.SourceRoot) || filepath.Clean(options.SourceRoot) != options.SourceRoot || options.SourceRoot == "/" || strings.ContainsAny(options.SourceRoot, "\x00\r\n") {
+	if _, err := appvalues.PostQuantumRecipient(options.Recipient); err != nil {
+		return intent, err
+	}
+	if !filepath.IsAbs(options.SourceRoot) || filepath.Clean(options.SourceRoot) != options.SourceRoot || options.SourceRoot == "/" || strings.ContainsAny(options.SourceRoot, "\x00\r\n") {
 		return intent, ErrSourceSession
 	}
 	if err := lifecycle.ValidateMigrationBackupDestination(options.BackupPath); err != nil {

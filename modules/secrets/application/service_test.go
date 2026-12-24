@@ -317,7 +317,7 @@ func TestRealApplicationValues(t *testing.T) {
 	if revision("common") != fencedRevision {
 		t.Fatal("fenced application mutation reached the provider")
 	}
-	backupIdentity, err := age.GenerateX25519Identity()
+	backupIdentity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -353,7 +353,7 @@ func TestRealApplicationValues(t *testing.T) {
 	if err != nil || !bytes.Equal(ciphertext, republished) {
 		t.Fatal("export replay regenerated original ciphertext", err)
 	}
-	otherIdentity, err := age.GenerateX25519Identity()
+	otherIdentity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

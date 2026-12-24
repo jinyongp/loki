@@ -66,7 +66,7 @@ func run(ctx context.Context, action string) error {
 		if err := os.Mkdir(operator, 0700); err != nil {
 			return err
 		}
-		identity, err := age.GenerateX25519Identity()
+		identity, err := age.GenerateHybridIdentity()
 		if err != nil {
 			return err
 		}

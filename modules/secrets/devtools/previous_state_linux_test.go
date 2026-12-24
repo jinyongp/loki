@@ -83,7 +83,7 @@ func TestRealPreviousProviderState(t *testing.T) {
 	}
 	// Prove recovery through a logical archive without requiring an in-place
 	// binary downgrade of protected state.
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

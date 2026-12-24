@@ -362,7 +362,7 @@ if /opt/loki/bin/loki secret protection unlock --layout /etc/loki/secret-admin.j
 	}
 }
 
-func verifyRealComposeApplicationRestore(t *testing.T, ctx context.Context, b *Backend, binary string, backup lifecycle.BackupRecord, identity *age.X25519Identity, passphrase []byte, unlockArgs []string) {
+func verifyRealComposeApplicationRestore(t *testing.T, ctx context.Context, b *Backend, binary string, backup lifecycle.BackupRecord, identity *age.HybridIdentity, passphrase []byte, unlockArgs []string) {
 	t.Helper()
 	unlock := func() {
 		t.Helper()

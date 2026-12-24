@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"filippo.io/age"
 	"loki/internal/control/appvalues"
 	controlpolicy "loki/internal/control/policy"
 	"loki/internal/platform/privateio"
@@ -82,8 +81,7 @@ func (i SecretMigrationIntent) Valid() bool {
 	} else if i.Before.Version != 2 || i.Before.PolicySHA256 != i.ExpectedPolicy {
 		return false
 	}
-	r, err := age.ParseX25519Recipient(i.Recipient)
-	if err != nil || r.String() != i.Recipient {
+	if !appvalues.RecordedRecipient(i.Recipient) {
 		return false
 	}
 	for _, path := range []string{i.SourceRoot, i.IdentityFile, i.StateRoot, i.ServiceStateRoot, i.RuntimeRoot, i.Binary, i.BackupPath} {
@@ -349,6 +347,9 @@ func (j *OperationJournal) BeginSecretMigration(intent SecretMigrationIntent, no
 		if r.Kind == OperationSecretMigration && r.PlanID == intent.digest() {
 			return detachedMigrationRecord(r), nil
 		}
+	}
+	if _, err := appvalues.PostQuantumRecipient(intent.Recipient); err != nil {
+		return OperationRecord{}, err
 	}
 	id, err := newOperationID()
 	if err != nil {

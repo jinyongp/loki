@@ -80,7 +80,7 @@ func runHostSecretMigration(args []string, stdout, stderr io.Writer) int {
 	socket := flags.String("docker-socket", "/var/run/docker.sock", "local administrator-owned Docker socket")
 	mapping := flags.String("mapping", "", "protected public mappings/resources JSON; prepare only")
 	planPath := flags.String("plan", "", "exact prepared public intent; apply only")
-	recipient := flags.String("recipient", "", "explicit operator X25519 age public recipient; prepare only")
+	recipient := flags.String("recipient", "", "explicit operator post-quantum age recipient (age1pq1...); prepare only")
 	backup := flags.String("backup", "", "unused private operator archive path; prepare only")
 	interrupt := flags.Bool("interrupt-active-jobs", false, "freeze the explicit interruption choice in the prepared plan")
 	approve := flags.Bool("approve", false, "approve applying this exact prepared plan")

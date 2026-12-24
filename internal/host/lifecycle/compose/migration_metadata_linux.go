@@ -15,8 +15,6 @@ import (
 	"reflect"
 	"strings"
 
-	"filippo.io/age"
-
 	"loki/internal/control/appvalues"
 	controlpolicy "loki/internal/control/policy"
 	"loki/internal/host/assets"
@@ -224,9 +222,8 @@ func (b *Backend) applicationLayout(ctx context.Context, state runtimeState, res
 // operation, key session or source fence is created during preparation.
 func (b *Backend) PrepareSecretMigration(ctx context.Context, mappings []appvalues.MigrationProfileMapping, resources []controlpolicy.ApplicationResource, recipient, backup string, interrupt bool) (lifecycle.SecretMigrationIntent, error) {
 	var intent lifecycle.SecretMigrationIntent
-	key, err := age.ParseX25519Recipient(recipient)
-	if err != nil || key.String() != recipient {
-		return intent, errComposeMigration
+	if _, err := appvalues.PostQuantumRecipient(recipient); err != nil {
+		return intent, err
 	}
 	if err := lifecycle.ValidateMigrationBackupDestination(backup); err != nil {
 		return intent, err

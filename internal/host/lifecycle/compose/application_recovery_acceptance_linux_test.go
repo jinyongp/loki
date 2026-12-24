@@ -19,7 +19,7 @@ import (
 	"loki/internal/host/lifecycle"
 )
 
-func verifyRealComposeNewDeployment(t *testing.T, ctx context.Context, source *Backend, binary string, backup lifecycle.BackupRecord, identity *age.X25519Identity) {
+func verifyRealComposeNewDeployment(t *testing.T, ctx context.Context, source *Backend, binary string, backup lifecycle.BackupRecord, identity *age.HybridIdentity) {
 	t.Helper()
 	current, found, err := source.loadRuntime()
 	if err != nil || !found {

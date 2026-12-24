@@ -45,7 +45,7 @@ func TestRawApplicationRestoreRefusesBeforeStoppingCurrentServices(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	key, err := age.GenerateX25519Identity()
+	key, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

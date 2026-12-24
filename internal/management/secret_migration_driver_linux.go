@@ -66,6 +66,9 @@ func (b *DockerFullBackend) PrepareSecretMigration(ctx context.Context, mappings
 	if err := b.Store.RequireMutable(); err != nil {
 		return intent, err
 	}
+	if _, err := appvalues.PostQuantumRecipient(recipient); err != nil {
+		return intent, err
+	}
 	if err := lifecycle.ValidateMigrationBackupDestination(backup); err != nil {
 		return intent, err
 	}

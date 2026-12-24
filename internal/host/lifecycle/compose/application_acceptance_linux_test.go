@@ -21,7 +21,7 @@ import (
 	"loki/internal/host/lifecycle"
 )
 
-func verifyRealComposeMigrationPreparation(t *testing.T, ctx context.Context, b *Backend, state runtimeState, image string, configure ...func(*controlpolicy.ApplicationResource)) (lifecycle.SecretMigrationIntent, *age.X25519Identity) {
+func verifyRealComposeMigrationPreparation(t *testing.T, ctx context.Context, b *Backend, state runtimeState, image string, configure ...func(*controlpolicy.ApplicationResource)) (lifecycle.SecretMigrationIntent, *age.HybridIdentity) {
 	t.Helper()
 	runner := ExecRunner{}
 	builder := os.Getenv("LOKI_TEST_MIGRATION_SOURCE_BUILDER")
@@ -36,7 +36,7 @@ func verifyRealComposeMigrationPreparation(t *testing.T, ctx context.Context, b 
 	if _, err := runner.RunPrivate(ctx, nil, nil, args...); err != nil {
 		t.Fatal("actual encrypted source fixture preparation", err)
 	}
-	key, err := age.GenerateX25519Identity()
+	key, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -333,7 +333,7 @@ func TestRealComposeApplicationService(t *testing.T) {
 	if err := store.CommitGeneration(ctx, generation, time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	key, err := age.GenerateX25519Identity()
+	key, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

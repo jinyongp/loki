@@ -7,8 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"filippo.io/age"
-
 	"loki/internal/control/appvalues"
 	controlpolicy "loki/internal/control/policy"
 	"loki/internal/platform/privateio"
@@ -51,8 +49,7 @@ func (m SourceTransferManifest) Valid() bool {
 			return false
 		}
 	} else if m.Action == "backup" {
-		recipient, err := age.ParseX25519Recipient(m.Recipient)
-		if err != nil || recipient.String() != m.Recipient || m.TargetSocket != "" || m.TargetUID != 0 {
+		if !appvalues.RecordedRecipient(m.Recipient) || m.TargetSocket != "" || m.TargetUID != 0 {
 			return false
 		}
 		paths = append(paths, m.ArchivePath)

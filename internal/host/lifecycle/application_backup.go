@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"filippo.io/age"
 	"loki/internal/control/appvalues"
 	controlpolicy "loki/internal/control/policy"
 )
@@ -39,8 +38,7 @@ func (i ApplicationBackupIntent) Valid() bool {
 	if i.Version != 1 || !controlpolicy.ApplicationUUID.MatchString(i.Operation) || identity.Version != 2 || identity.PolicySHA256 != i.Policy || !migrationHex(i.Policy, 32) || !migrationHex(identity.ActiveGeneration, 16) || !strings.HasPrefix(identity.DeploymentID, "deployment-") || !migrationHex(strings.TrimPrefix(identity.DeploymentID, "deployment-"), 16) || !controlpolicy.ApplicationUUID.MatchString(identity.RunnerID) || identity.UID == 0 || identity.GID == 0 || identity.AgentUID == 0 || identity.MetadataGID == 0 || identity.UID == identity.AgentUID || identity.GID == identity.MetadataGID || !filepath.IsAbs(i.Directory) || filepath.Clean(i.Directory) != i.Directory || i.Directory == "/" || len(i.Directory) > 4096 || strings.ContainsAny(i.Directory, "\x00\r\n") || i.Resources == nil {
 		return false
 	}
-	r, err := age.ParseX25519Recipient(i.Recipient)
-	if err != nil || r.String() != i.Recipient {
+	if !appvalues.RecordedRecipient(i.Recipient) {
 		return false
 	}
 	canonical, err := controlpolicy.CanonicalApplications(i.Resources, nil)
@@ -125,6 +123,9 @@ func (j *OperationJournal) BeginApplicationBackup(id string, intent ApplicationB
 			return OperationRecord{}, ErrApplicationBackup
 		}
 		return detachedMigrationRecord(r), nil
+	}
+	if _, err := appvalues.PostQuantumRecipient(intent.Recipient); err != nil {
+		return OperationRecord{}, err
 	}
 	r.ApplicationBackup = &ApplicationBackupCheckpoint{Intent: intent, Exports: []appvalues.ApplicationExportProof{}}
 	r.UpdatedAt, err = nextOperationTime(r, now)

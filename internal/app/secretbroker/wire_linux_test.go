@@ -234,7 +234,7 @@ func testReceiverRealProvider(t *testing.T, privateDirectoryControl, restore boo
 		if err != nil {
 			t.Fatal("source frozen input", err)
 		}
-		key, err := age.GenerateX25519Identity()
+		key, err := age.GenerateHybridIdentity()
 		if err != nil {
 			t.Fatal(err)
 		}

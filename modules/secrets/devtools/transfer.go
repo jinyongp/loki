@@ -37,11 +37,11 @@ func transferPath(path string) bool {
 	return filepath.IsAbs(path) && filepath.Clean(path) == path && path != "/" && !strings.ContainsAny(path, "\x00\r\n")
 }
 
-// ExportApplication requires an explicit operator public recipient and output
+// ExportApplication requires an explicit post-quantum operator recipient and output
 // path. It never prompts, prepares a private identity, or exports a coordination
 // profile. The caller owns the private destination and maintenance fence.
 func (p *Provider) ExportApplication(ctx context.Context, app, recipient, output string) error {
-	r, err := age.ParseX25519Recipient(recipient)
+	r, err := age.ParseHybridRecipient(recipient)
 	if err != nil || r.String() != recipient || !profile.MatchString(app) || !transferPath(output) {
 		return ErrUnavailable
 	}

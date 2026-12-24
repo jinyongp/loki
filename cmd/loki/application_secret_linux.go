@@ -91,7 +91,7 @@ func runApplicationAdministration(args []string, stdin io.Reader, stdout, stderr
 	flags.StringVar(&q.Environment, "env", "", "resource environment; omission selects common")
 	flags.StringVar(&q.Revision, "revision", "", "expected opaque edit revision")
 	flags.StringVar(&q.RequestID, "request-id", "", "original operation UUID")
-	flags.StringVar(&q.Recipient, "recipient", "", "operator X25519 public recipient for a logical app export")
+	flags.StringVar(&q.Recipient, "recipient", "", "operator post-quantum age recipient (age1pq1...) for a logical app export")
 	flags.StringVar(&q.Operation, "operation-id", "", "original candidate restore operation UUID")
 	flags.StringVar(&q.ArchiveSHA256, "archive-sha256", "", "expected encrypted logical archive digest")
 	flags.StringVar(&q.Principal, "principal", "", "principal allowed to consume this stage")

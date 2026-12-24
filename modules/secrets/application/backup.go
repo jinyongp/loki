@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"filippo.io/age"
 	"golang.org/x/sys/unix"
 	"loki/internal/control/appvalues"
 	"loki/internal/platform/privateio"
@@ -40,8 +39,7 @@ func (s *Service) exportApplication(ctx context.Context, q AdminRequest, body []
 	if len(body) != 0 || q.Environment != "" || q.Principal != "" || q.Variables != nil || q.Members != nil || q.Name != "" || q.Empty || q.Replace || !adminUUID.MatchString(q.RequestID) || !revisionPattern.MatchString(q.Revision) {
 		return nil, invalid()
 	}
-	recipient, err := age.ParseX25519Recipient(q.Recipient)
-	if err != nil || recipient.String() != q.Recipient {
+	if _, err := appvalues.PostQuantumRecipient(q.Recipient); err != nil {
 		return nil, invalid()
 	}
 	var resourceID, profile string
