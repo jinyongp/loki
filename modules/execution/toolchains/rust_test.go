@@ -66,8 +66,10 @@ func writeRustArtifactArchive(t *testing.T, artifact RustArtifact) (string, stri
 	t.Helper()
 	root := t.TempDir()
 	packageRoot := filepath.Join(root, strings.TrimSuffix(artifact.Filename, ".tar.xz"), "payload")
+	manifest := ""
 	write := func(relative, body string, mode os.FileMode) {
 		t.Helper()
+		manifest += "file:" + relative + "\n"
 		path := filepath.Join(packageRoot, filepath.FromSlash(relative))
 		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 			t.Fatal(err)
@@ -98,6 +100,8 @@ func writeRustArtifactArchive(t *testing.T, artifact RustArtifact) (string, stri
 	default:
 		t.Fatalf("unsupported Rust fixture component %q", artifact.Component)
 	}
+	// Every upstream component lists its own files here for install.sh.
+	write("manifest.in", manifest, 0644)
 	archive := filepath.Join(t.TempDir(), artifact.Filename)
 	command := exec.Command("tar", "-cJf", archive, "-C", root, filepath.Base(filepath.Dir(packageRoot)))
 	if output, err := command.CombinedOutput(); err != nil {
@@ -219,6 +223,42 @@ func TestRustProviderReusesReleaseGenerationAcrossComponentProfiles(t *testing.T
 	}
 	if complete.GenerationID != plan.GenerationID || len(complete.Artifacts) <= 3 {
 		t.Fatalf("complete Rust profile = %#v", complete)
+	}
+}
+
+func TestMergeRustPartRefusesConflictingComponentFiles(t *testing.T) {
+	for name, test := range map[string]struct {
+		path, first, second string
+		mode                os.FileMode
+		conflict            bool
+	}{
+		"same file":                {path: "share/doc/LICENSE", first: "text", second: "text", mode: 0644},
+		"installer manifest":       {path: "manifest.in", first: "file:bin/rustc\n", second: "file:bin/cargo\n", mode: 0644},
+		"different content":        {path: "bin/rustc", first: "one", second: "two", mode: 0644, conflict: true},
+		"different mode":           {path: "bin/rustc", first: "one", second: "one", mode: 0755, conflict: true},
+		"nested file of same name": {path: "share/manifest.in", first: "one", second: "two", mode: 0644, conflict: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			active := t.TempDir()
+			part := func(body string, mode os.FileMode) string {
+				root := t.TempDir()
+				path := filepath.Join(root, filepath.FromSlash(test.path))
+				if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(body), mode); err != nil {
+					t.Fatal(err)
+				}
+				return root
+			}
+			if err := mergeRustPart(part(test.first, 0644), active); err != nil {
+				t.Fatal(err)
+			}
+			err := mergeRustPart(part(test.second, test.mode), active)
+			if test.conflict != (err != nil) || err != nil && !strings.Contains(err.Error(), "Rust component collision") {
+				t.Fatalf("second component error = %v", err)
+			}
+		})
 	}
 }
 

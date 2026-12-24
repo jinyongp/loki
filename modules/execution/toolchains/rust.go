@@ -639,6 +639,11 @@ func mergeRustPart(source, destination string) error {
 		if err != nil || relative == "." || relative == ".loki-artifact.json" {
 			return err
 		}
+		// Every component lists its own files here for the upstream install.sh,
+		// which never installs the list itself.
+		if relative == "manifest.in" && entry.Type().IsRegular() {
+			return nil
+		}
 		target := filepath.Join(destination, relative)
 		info, err := os.Lstat(path)
 		if err != nil {
