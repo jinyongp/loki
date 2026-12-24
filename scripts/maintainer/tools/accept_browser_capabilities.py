@@ -35,6 +35,11 @@ async def optional_protocol(binary, root, workspace, invoke):
                     'list_3p_developer_tools', 'take_heapsnapshot'}
         if not required <= tools.keys():
             raise ValueError('Optional capability discovery is incomplete: ' + str(required - tools.keys()))
+        # These wait for a person at a DevTools window that a headless engine never shows.
+        unusable = {'open_devtools', 'get_devtools_comments', 'resolve_devtools_comment',
+                    'reveal_in_devtools'} & tools.keys()
+        if unusable:
+            raise ValueError('Headless DevTools exposes window-only tools: ' + str(unusable))
 
         async def call(name, arguments=None):
             return result(await client.request('tools/call', {'name':name, 'arguments':arguments or {}}))

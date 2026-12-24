@@ -234,7 +234,9 @@ func Prepare(ctx context.Context, o Options) (Launch, error) {
 			args = append([]string{adapter, args[0], core}, args[1:]...)
 		}
 	} else {
-		args = []string{filepath.Join(o.Bundle, "node_modules", "chrome-devtools-mcp", "out", "Default", "gen", "src", "bin", "chrome-devtools-mcp.js"), "--headless", "--executablePath", chrome, "--userDataDir", profile, "--filesystemRoot", output, "--no-usage-statistics", "--no-performance-crux"}
+		// DevTools comments wait for a person at the DevTools window. This engine
+		// is headless; people comment through browser_annotate instead.
+		args = []string{filepath.Join(o.Bundle, "node_modules", "chrome-devtools-mcp", "out", "Default", "gen", "src", "bin", "chrome-devtools-mcp.js"), "--headless", "--executablePath", chrome, "--userDataDir", profile, "--filesystemRoot", output, "--no-usage-statistics", "--no-performance-crux", "--no-devtools-comments"}
 		adapter, err := writeEngineAdapter(profile, "loki-devtools.mjs", devtoolsAdapter)
 		if err != nil {
 			cleanup()

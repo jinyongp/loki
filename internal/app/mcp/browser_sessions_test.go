@@ -90,17 +90,15 @@ func TestRejectedBrowserInitializationReleasesEngines(t *testing.T) {
 	})
 	defer pool.close()
 	handler := pool.handler(mcp.NewStreamableHTTPHandler(pool.server, &mcp.StreamableHTTPOptions{JSONResponse: true}))
+	// The SDK asks for a session server before it parses the body, so malformed
+	// JSON starts an engine that no session will ever own.
 	request := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader("invalid initialization"))
-	request.Header.Set("Content-Type", "text/plain")
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("Accept", "application/json, text/event-stream")
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
-	if response.Code != http.StatusUnsupportedMediaType {
-		t.Fatalf("rejected initialization status = %d", response.Code)
-	}
-	// The SDK may reject the request before asking for a session server. Either
-	// no engines were started, or every started engine must be released.
-	if created.Load() == 0 {
-		return
+	if response.Code != http.StatusBadRequest || created.Load() != 1 {
+		t.Fatalf("rejected initialization status = %d, engines = %d", response.Code, created.Load())
 	}
 	select {
 	case <-stopped:
