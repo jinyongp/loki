@@ -52,10 +52,20 @@ type CommandReady struct {
 	Timeout string   `json:"timeout"`
 }
 
+// CommandToolRequirement leaves Version empty when VersionExact constrains the
+// tool instead.
 type CommandToolRequirement struct {
-	Executable  string   `json:"executable"`
-	Version     string   `json:"version"`
-	VersionArgs []string `json:"version_args"`
+	Executable    string                `json:"executable"`
+	Version       string                `json:"version"`
+	VersionExact  string                `json:"version_exact,omitempty"`
+	VersionArgs   []string              `json:"version_args"`
+	VersionOutput *CommandVersionOutput `json:"version_output,omitempty"`
+}
+
+type CommandVersionOutput struct {
+	Stream      string `json:"stream"`
+	Pattern     string `json:"pattern,omitempty"`
+	JSONPointer string `json:"json_pointer,omitempty"`
 }
 
 type CommandRequirements struct {

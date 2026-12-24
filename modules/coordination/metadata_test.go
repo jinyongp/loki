@@ -69,8 +69,11 @@ func metadataClient(t *testing.T) (*Client, map[string]string) {
 			"name": "web", "exec": []string{"npm", "run", "dev"}, "inject": true, "env": "local", "serve": []string{"http"}, "mode": "host", "compose": nil,
 			"bind": map[string]any{"API_PORT": map[string]any{"port": "http", "profile": "", "instance": "", "template": "http://127.0.0.1:PORT"}},
 			"requirements": map[string]any{
-				"tools": map[string]any{"node": map[string]any{"executable": "node", "version": ">=22", "version_args": []string{"--version"}}},
-				"vars":  []string{"PUBLIC_URL"}, "secs": []string{"API_TOKEN"},
+				"tools": map[string]any{
+					"node":   map[string]any{"executable": "node", "version": ">=22", "version_args": []string{"--version"}},
+					"vendor": map[string]any{"executable": "vendor", "version": "", "version_exact": "R2026b", "version_args": []string{"about"}, "version_output": map[string]any{"stream": "stdout", "json_pointer": "/release"}},
+				},
+				"vars": []string{"PUBLIC_URL"}, "secs": []string{"API_TOKEN"},
 			},
 			"ready": map[string]any{"exec": []string{"node", "scripts/ready.mjs"}, "timeout": "30s"},
 		}},
@@ -147,6 +150,9 @@ func TestMetadataReaderReturnsSanitizedProjectAndCommandDefinitions(t *testing.T
 	}
 	if got := detail.Item.Requirements.Secs; len(got) != 1 || got[0] != "API_TOKEN" {
 		t.Fatalf("secret requirements = %#v", got)
+	}
+	if vendor := detail.Item.Requirements.Tools["vendor"]; vendor.VersionExact != "R2026b" || vendor.VersionOutput == nil || *vendor.VersionOutput != (CommandVersionOutput{Stream: "stdout", JSONPointer: "/release"}) {
+		t.Fatalf("exact version requirement = %#v", vendor)
 	}
 	if detail.Item.Bind["API_PORT"].Template == nil || *detail.Item.Bind["API_PORT"].Template == "" {
 		t.Fatalf("binding = %#v", detail.Item.Bind)
